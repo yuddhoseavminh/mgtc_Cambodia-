@@ -26,6 +26,7 @@ use App\Http\Controllers\PublicPortalPageController;
 use App\Http\Controllers\PublicRegistrationPageController;
 use App\Http\Controllers\PublicTestTakingStaffPageController;
 use App\Http\Controllers\PublicTestTakingStaffRegistrationController;
+use App\Http\Controllers\PublicTraineeLookupController;
 use App\Http\Controllers\Staff\StaffAuthController;
 use App\Http\Controllers\Staff\StaffPasswordController;
 use App\Http\Controllers\Staff\StaffProfileController;
@@ -36,6 +37,13 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', PublicPortalPageController::class)->name('portal.home');
 Route::get('/registration/course', PublicRegistrationPageController::class)->name('registration.form');
 Route::get('/registration/test-taking-staff', PublicTestTakingStaffPageController::class)->name('test-taking-staff.form');
+Route::get('/trainee-check', [PublicTraineeLookupController::class, 'create'])->name('trainee.check');
+Route::post('/trainee-check', [PublicTraineeLookupController::class, 'store'])->middleware('throttle:id-number-login')->name('trainee.check.login');
+Route::post('/trainee-check/logout', [PublicTraineeLookupController::class, 'destroy'])->name('trainee.logout');
+Route::get('/trainee-check/profile', [PublicTraineeLookupController::class, 'profile'])->name('trainee.profile.show');
+Route::get('/trainee-check/profile/avatar', [PublicTraineeLookupController::class, 'avatar'])->name('trainee.profile.avatar');
+Route::get('/trainee-check/profile/documents/{applicationDocument}/show', [PublicTraineeLookupController::class, 'showDocument'])->name('trainee.profile.documents.show');
+Route::get('/trainee-check/profile/documents/{applicationDocument}/download', [PublicTraineeLookupController::class, 'downloadDocument'])->name('trainee.profile.documents.download');
 Route::get('/portal-banner-image', PortalBannerImageController::class)->name('portal.banner-image');
 Route::get('/portal-banner-image/course', [PortalBannerImageController::class, '__invoke'])->defaults('type', 'course')->name('portal.course-banner-image');
 Route::get('/portal-banner-image/test-taking-staff', [PortalBannerImageController::class, '__invoke'])->defaults('type', 'test-taking-staff')->name('portal.test-taking-staff-banner-image');
@@ -47,27 +55,25 @@ Route::post('/test-taking-staff-registrations', [PublicTestTakingStaffRegistrati
 
 Route::prefix('staff')->group(function () {
     Route::get('/login', [StaffAuthController::class, 'create'])->name('staff.login');
-    Route::post('/login', [StaffAuthController::class, 'store'])->middleware('throttle:admin-login')->name('staff.login.store');
+    Route::post('/login', [StaffAuthController::class, 'store'])->middleware('throttle:id-number-login')->name('staff.login.store');
 
     Route::middleware(['auth:staff'])->group(function () {
         Route::post('/logout', [StaffAuthController::class, 'destroy'])->name('staff.logout');
         Route::get('/password', [StaffPasswordController::class, 'edit'])->name('staff.password.edit');
         Route::put('/password', [StaffPasswordController::class, 'update'])->name('staff.password.update');
 
-        Route::middleware('staff.password.change')->group(function () {
-            Route::get('/profile', [StaffProfileController::class, 'show'])->name('staff.profile.show');
-            Route::get('/profile/avatar', [StaffProfileController::class, 'avatar'])->name('staff.profile.avatar');
-            Route::post('/profile/documents', [StaffProfileController::class, 'storeDocument'])->name('staff.profile.documents.store');
-            Route::get('/profile/documents/{documentIndex}/download', [StaffProfileController::class, 'downloadDocument'])
-                ->whereNumber('documentIndex')
-                ->name('staff.profile.documents.download');
-            Route::get('/profile/documents/{documentIndex}/show', [StaffProfileController::class, 'showDocument'])
-                ->whereNumber('documentIndex')
-                ->name('staff.profile.documents.show');
-            Route::delete('/profile/documents/{documentIndex}', [StaffProfileController::class, 'destroyDocument'])
-                ->whereNumber('documentIndex')
-                ->name('staff.profile.documents.destroy');
-        });
+        Route::get('/profile', [StaffProfileController::class, 'show'])->name('staff.profile.show');
+        Route::get('/profile/avatar', [StaffProfileController::class, 'avatar'])->name('staff.profile.avatar');
+        Route::post('/profile/documents', [StaffProfileController::class, 'storeDocument'])->name('staff.profile.documents.store');
+        Route::get('/profile/documents/{documentIndex}/download', [StaffProfileController::class, 'downloadDocument'])
+            ->whereNumber('documentIndex')
+            ->name('staff.profile.documents.download');
+        Route::get('/profile/documents/{documentIndex}/show', [StaffProfileController::class, 'showDocument'])
+            ->whereNumber('documentIndex')
+            ->name('staff.profile.documents.show');
+        Route::delete('/profile/documents/{documentIndex}', [StaffProfileController::class, 'destroyDocument'])
+            ->whereNumber('documentIndex')
+            ->name('staff.profile.documents.destroy');
     });
 });
 

@@ -68,6 +68,38 @@ class UploadStorage
         return $path;
     }
 
+    /**
+     * Extension for a stored file name, derived from the file's detected
+     * content type rather than the client-supplied name. A client could
+     * otherwise upload a valid image named "x.php" and have it stored with
+     * an executable extension.
+     */
+    public static function safeExtension(UploadedFile $file): string
+    {
+        $guessed = strtolower((string) $file->guessExtension());
+
+        if ($guessed !== '' && preg_match('/^[a-z0-9]{1,10}$/', $guessed) === 1 && ! self::isExecutableExtension($guessed)) {
+            return $guessed;
+        }
+
+        $client = strtolower((string) $file->getClientOriginalExtension());
+
+        if ($client !== '' && preg_match('/^[a-z0-9]{1,10}$/', $client) === 1 && ! self::isExecutableExtension($client)) {
+            return $client;
+        }
+
+        return 'bin';
+    }
+
+    private static function isExecutableExtension(string $extension): bool
+    {
+        return in_array($extension, [
+            'php', 'php3', 'php4', 'php5', 'php7', 'php8', 'phtml', 'phar', 'pht', 'phps',
+            'cgi', 'pl', 'py', 'sh', 'asp', 'aspx', 'jsp', 'exe', 'bat', 'cmd',
+            'htaccess', 'html', 'htm', 'svg', 'shtml', 'xhtml', 'js',
+        ], true);
+    }
+
     public static function exists(?string $path): bool
     {
         if (! filled($path)) {

@@ -172,7 +172,7 @@ class PublicApplicationController extends Controller
         $path = UploadStorage::storeAs(
             $file,
             $folder,
-            $documentRequirement->slug.'-'.Str::uuid().'.'.$file->getClientOriginalExtension(),
+            $documentRequirement->slug.'-'.Str::uuid().'.'.UploadStorage::safeExtension($file),
         );
 
         return [
@@ -708,7 +708,9 @@ class PublicApplicationController extends Controller
             $request = $request->withOptions(['proxy' => $proxy]);
         }
 
-        if ($forceWithoutVerifying || ! config('services.telegram.verify_ssl', true)) {
+        // Never silently drop TLS verification: that would expose the bot token and
+        // applicant data. Operators may only opt out explicitly via TELEGRAM_VERIFY_SSL.
+        if (! config('services.telegram.verify_ssl', true)) {
             $request = $request->withoutVerifying();
         }
 

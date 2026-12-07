@@ -105,7 +105,7 @@ class StaffProfileController extends Controller
                 $path = UploadStorage::storeAs(
                     $documentFile,
                     'team-staff/'.$staff->id.'/documents',
-                    $documentPrefix.'-'.Str::uuid().'.'.$documentFile->getClientOriginalExtension(),
+                    $documentPrefix.'-'.Str::uuid().'.'.UploadStorage::safeExtension($documentFile),
                 );
                 $storedPaths[] = $path;
 

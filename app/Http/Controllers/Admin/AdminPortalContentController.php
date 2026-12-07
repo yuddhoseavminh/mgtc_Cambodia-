@@ -72,7 +72,7 @@ class AdminPortalContentController extends Controller
             $path = UploadStorage::storeAs(
                 $file,
                 'portal-content',
-                'banner-'.Str::uuid().'.'.$file->getClientOriginalExtension(),
+                'banner-'.Str::uuid().'.'.UploadStorage::safeExtension($file),
             );
     
             $payload['banner_image_path'] = $path;
@@ -88,7 +88,7 @@ class AdminPortalContentController extends Controller
             $path = UploadStorage::storeAs(
                 $file,
                 'portal-content',
-                'staff-logo-'.Str::uuid().'.'.$file->getClientOriginalExtension(),
+                'staff-logo-'.Str::uuid().'.'.UploadStorage::safeExtension($file),
             );
     
             $payload['staff_logo_path'] = $path;
@@ -141,7 +141,7 @@ class AdminPortalContentController extends Controller
             $path = UploadStorage::storeAs(
                 $file,
                 'portal-content',
-                'course-banner-'.Str::uuid().'.'.$file->getClientOriginalExtension(),
+                'course-banner-'.Str::uuid().'.'.UploadStorage::safeExtension($file),
             );
 
             $payload['course_page_banner_image_path'] = $path;
@@ -189,7 +189,7 @@ class AdminPortalContentController extends Controller
             $path = UploadStorage::storeAs(
                 $file,
                 'portal-content',
-                'test-taking-staff-banner-'.Str::uuid().'.'.$file->getClientOriginalExtension(),
+                'test-taking-staff-banner-'.Str::uuid().'.'.UploadStorage::safeExtension($file),
             );
 
             $payload['test_taking_staff_page_banner_image_path'] = $path;

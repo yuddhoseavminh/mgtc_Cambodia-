@@ -112,6 +112,25 @@
                         </svg>
                     </span>
                 </a>
+
+                <a href="{{ route('trainee.check') }}" class="public-home-card">
+                    <span class="public-home-card-icon !bg-[linear-gradient(135deg,#d1fae5,#a7f3d0)] !text-emerald-700" aria-hidden="true">
+                        <svg class="h-8 w-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                            <circle cx="11" cy="11" r="7"></circle>
+                            <path d="m20 20-3.5-3.5"></path>
+                            <path d="m8.5 11.2 1.7 1.8 3.6-3.8"></path>
+                        </svg>
+                    </span>
+                    <h2 class="public-home-card-title">ត្រួតពិនិត្យទិន្ន័យសិក្ខាកាម</h2>
+                    <p class="public-home-card-text">ស្វែងរកតាមអត្តលេខ ដើម្បីពិនិត្យមើលព័ត៌មានចុះឈ្មោះ ស្ថានភាពពាក្យស្នើសុំ និងឯកសារភ្ជាប់របស់សិក្ខាកាម។</p>
+                    <span class="public-home-card-link !text-emerald-700">
+                        ពិនិត្យទិន្នន័យសិក្ខាកាម
+                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M5 12h14"></path>
+                            <path d="m13 5 7 7-7 7"></path>
+                        </svg>
+                    </span>
+                </a>
             </section>
         </div>
     </div>

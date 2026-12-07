@@ -8,7 +8,7 @@
                     <p class="text-xs font-semibold uppercase tracking-[0.3em] text-rose-200">ផតថលបុគ្គលិក</p>
                     <h1 class="mt-3 text-3xl font-semibold tracking-tight">ចូលគណនីបុគ្គលិក</h1>
                     <p class="mt-2 text-sm leading-7 text-slate-200">
-                        ប្រើប្រាស់ឈ្មោះអ្នកប្រើប្រាស់ និងលេខសម្ងាត់របស់អ្នកដើម្បីបើកប្រវត្តិរូបអ្នក និងបញ្ចូលឯកសារផ្សេងៗ។
+                        ប្រើប្រាស់អត្តលេខរបស់អ្នកដើម្បីបើកប្រវត្តិរូបអ្នក និងបញ្ចូលឯកសារផ្សេងៗ។
                     </p>
                 </div>
 
@@ -25,24 +25,12 @@
                         </div>
                     @endif
 
-                    
-
                     <form method="POST" action="{{ route('staff.login.store') }}" class="space-y-4">
                         @csrf
 
                         <div>
-                            <label for="username" class="mb-2 block text-sm font-semibold text-slate-900">ឈ្មោះគណនី</label>
-                            <input id="username" name="username" type="text" value="{{ old('username') }}" class="form-input min-h-[3.35rem] bg-white" placeholder="សូមបញ្ចូលឈ្មោះគណនី" autocomplete="username" required>
-                        </div>
-
-                        <div>
-                            <div class="mb-2 flex items-center justify-between gap-3">
-                                <label for="password" class="block text-sm font-semibold text-slate-900">លេខសម្ងាត់</label>
-                                <button type="button" class="text-xs font-semibold text-rose-700" data-password-toggle>
-                                    បង្ហាញ
-                                </button>
-                            </div>
-                            <input id="password" name="password" type="password" class="form-input min-h-[3.35rem] bg-white" placeholder="បញ្ចូលលេខសម្ងាត់" autocomplete="current-password" required data-password-input>
+                            <label for="id_number" class="mb-2 block text-sm font-semibold text-slate-900">អត្តលេខ</label>
+                            <input id="id_number" name="id_number" type="text" value="{{ old('id_number') }}" class="form-input min-h-[3.35rem] bg-white" placeholder="សូមបញ្ចូលអត្តលេខ" autocomplete="off" autofocus required>
                         </div>
 
                         <button type="submit" class="inline-flex min-h-[3.5rem] w-full items-center justify-center rounded-[1.35rem] bg-[linear-gradient(135deg,#7f1d1d,#dc2626)] px-5 text-base font-semibold text-white shadow-[0_18px_35px_rgba(127,29,29,0.35)] transition hover:opacity-95">
@@ -53,7 +41,7 @@
                     <div class="rounded-[1.5rem] border border-slate-200 bg-slate-50 px-4 py-4">
                         <p class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">ត្រូវការជំនួយមែនទេ?</p>
                         <p class="mt-2 text-sm leading-6 text-slate-600">
-                            ប្រសិនបើឈ្មោះប្រើប្រាស់ ឬអត្តលេខរបស់អ្នកមិនត្រឹមត្រូវ សូមទាក់ទងមកក្រុមរដ្ឋបាល ដើម្បីផ្ទៀងផ្ទាត់។
+                            ប្រសិនបើអត្តលេខរបស់អ្នកមិនត្រឹមត្រូវ សូមទាក់ទងមកក្រុមរដ្ឋបាល ដើម្បីផ្ទៀងផ្ទាត់។
                         </p>
                     </div>
 
@@ -65,21 +53,4 @@
             </div>
         </div>
     </div>
-
-    <script>
-        (() => {
-            const passwordInput = document.querySelector('[data-password-input]');
-            const passwordToggle = document.querySelector('[data-password-toggle]');
-
-            if (!passwordInput || !passwordToggle) {
-                return;
-            }
-
-            passwordToggle.addEventListener('click', () => {
-                const isHidden = passwordInput.type === 'password';
-                passwordInput.type = isHidden ? 'text' : 'password';
-                passwordToggle.textContent = isHidden ? 'លាក់' : 'បង្ហាញ';
-            });
-        })();
-    </script>
 @endsection

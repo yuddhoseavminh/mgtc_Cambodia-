@@ -434,7 +434,7 @@ class AdminTeamStaffController extends Controller
         $path = UploadStorage::storeAs(
             $documentFile,
             'team-staff/'.$teamStaff->id.'/documents',
-            $documentRequirement->slug.'-'.Str::uuid().'.'.$documentFile->getClientOriginalExtension(),
+            $documentRequirement->slug.'-'.Str::uuid().'.'.UploadStorage::safeExtension($documentFile),
         );
 
         $documents = collect($teamStaff->documents ?? [])->values();
@@ -571,7 +571,7 @@ class AdminTeamStaffController extends Controller
                 $path = UploadStorage::storeAs(
                     $document,
                     $folder,
-                    $documentRequirement->slug.'-'.Str::uuid().'.'.$document->getClientOriginalExtension(),
+                    $documentRequirement->slug.'-'.Str::uuid().'.'.UploadStorage::safeExtension($document),
                 );
 
                 $storedPaths[] = $path;
@@ -606,7 +606,7 @@ class AdminTeamStaffController extends Controller
         return UploadStorage::storeAs(
             $avatar,
             $folder,
-            'avatar-'.Str::uuid().'.'.$avatar->getClientOriginalExtension(),
+            'avatar-'.Str::uuid().'.'.UploadStorage::safeExtension($avatar),
         );
     }
 

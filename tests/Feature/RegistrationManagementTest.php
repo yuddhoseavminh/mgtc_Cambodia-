@@ -31,6 +31,7 @@ class RegistrationManagementTest extends TestCase
         parent::setUp();
 
         $this->seed();
+        $this->seedTestAdmins();
     }
 
     private function csrfToken(): string
@@ -44,8 +45,8 @@ class RegistrationManagementTest extends TestCase
             ->withHeader('X-CSRF-TOKEN', $this->csrfToken())
             ->postJson('/admin/login', [
                 '_token' => $this->csrfToken(),
-                'email' => 'seavminhcoding@gmail.com',
-                'password' => 'Seavminh1233',
+                'email' => self::TEST_ADMIN_EMAIL,
+                'password' => self::TEST_ADMIN_PASSWORD,
             ])
             ->assertOk();
     }
@@ -919,12 +920,12 @@ class RegistrationManagementTest extends TestCase
             ->withHeader('X-CSRF-TOKEN', $this->csrfToken())
             ->postJson('/admin/login', [
                 '_token' => $this->csrfToken(),
-                'email' => 'seavminhcoding@gmail.com',
-                'password' => 'Seavminh1233',
+                'email' => self::TEST_ADMIN_EMAIL,
+                'password' => self::TEST_ADMIN_PASSWORD,
             ]);
 
         $loginResponse->assertOk()
-            ->assertJsonPath('user.email', 'seavminhcoding@gmail.com');
+            ->assertJsonPath('user.email', self::TEST_ADMIN_EMAIL);
 
         $dashboardResponse = $this->getJson('/admin/dashboard');
 
@@ -949,12 +950,12 @@ class RegistrationManagementTest extends TestCase
             ->postJson('/admin/login', [
                 '_token' => $this->csrfToken(),
                 'email' => '  Geography Training Center  ',
-                'password' => '99996666',
+                'password' => self::TEST_NAMED_ADMIN_PASSWORD,
             ]);
 
         $loginResponse->assertOk()
             ->assertJsonPath('user.name', 'Geography Training Center')
-            ->assertJsonPath('user.email', 'geography.training.center@system.local');
+            ->assertJsonPath('user.email', self::TEST_NAMED_ADMIN_EMAIL);
     }
 
     public function test_team_staff_username_matches_latin_name_when_created(): void
@@ -1082,17 +1083,57 @@ class RegistrationManagementTest extends TestCase
         ]);
     }
 
-    public function test_staff_first_login_redirects_to_password_change(): void
+    public function test_staff_login_page_only_requests_employee_id(): void
+    {
+        $this->get('/staff/login')
+            ->assertOk()
+            ->assertSee('name="id_number"', false)
+            ->assertDontSee('name="username"', false)
+            ->assertDontSee('name="password"', false);
+    }
+
+    public function test_staff_can_login_with_only_employee_id(): void
     {
         $staff = $this->createStaffAccount();
 
         $response = $this->post('/staff/login', [
-            'username' => $staff->username,
-            'password' => '058256',
+            'id_number' => $staff->id_number,
         ]);
 
-        $response->assertRedirect(route('staff.password.edit'));
+        $response->assertRedirect(route('staff.profile.show'));
         $this->assertAuthenticatedAs($staff, 'staff');
+    }
+
+    public function test_staff_can_login_with_khmer_digits_employee_id(): void
+    {
+        $staff = $this->createStaffAccount([
+            'id_number' => '058256',
+        ]);
+
+        $response = $this->post('/staff/login', [
+            'id_number' => '០៥៨២៥៦',
+        ]);
+
+        $response->assertRedirect(route('staff.profile.show'));
+        $this->assertAuthenticatedAs($staff, 'staff');
+    }
+
+    public function test_staff_login_rejects_unknown_or_inactive_employee_id(): void
+    {
+        $inactiveStaff = $this->createStaffAccount([
+            'id_number' => '999999',
+            'is_active' => false,
+        ]);
+
+        $this->post('/staff/login', [
+            'id_number' => '000000',
+        ])->assertSessionHasErrors('id_number');
+        $this->assertGuest('staff');
+
+        $this->post('/staff/login', [
+            'id_number' => $inactiveStaff->id_number,
+        ])->assertSessionHasErrors('id_number');
+        $this->assertGuest('staff');
     }
 
     public function test_staff_can_change_password_and_manage_private_documents(): void
@@ -1106,13 +1147,7 @@ class RegistrationManagementTest extends TestCase
         Storage::disk('local')->put($staff->avatar_path, 'avatar');
 
         $this->post('/staff/login', [
-            'username' => $staff->username,
-            'password' => '058256',
-        ])->assertRedirect(route('staff.password.edit'));
-
-        $this->put('/staff/password', [
-            'password' => 'NewPass123',
-            'password_confirmation' => 'NewPass123',
+            'id_number' => $staff->id_number,
         ])->assertRedirect(route('staff.profile.show'));
 
         $this->get('/staff/profile')
@@ -1159,13 +1194,7 @@ class RegistrationManagementTest extends TestCase
         Storage::disk('local')->put($legacyPath, 'legacy-profile-document-content');
 
         $this->post('/staff/login', [
-            'username' => $staff->username,
-            'password' => '058256',
-        ])->assertRedirect(route('staff.password.edit'));
-
-        $this->put('/staff/password', [
-            'password' => 'NewPass123',
-            'password_confirmation' => 'NewPass123',
+            'id_number' => $staff->id_number,
         ])->assertRedirect(route('staff.profile.show'));
 
         $this->get('/staff/profile/documents/0/show')
@@ -1247,7 +1276,7 @@ class RegistrationManagementTest extends TestCase
     {
         $this->loginAsAdmin();
 
-        $admin = User::query()->where('email', 'seavminhcoding@gmail.com')->firstOrFail();
+        $admin = User::query()->where('email', self::TEST_ADMIN_EMAIL)->firstOrFail();
 
         $this->delete('/admin/users/'.$admin->id)
             ->assertRedirect(route('admin.home', ['section' => 'users']))
@@ -1255,7 +1284,7 @@ class RegistrationManagementTest extends TestCase
 
         $this->assertDatabaseHas('users', [
             'id' => $admin->id,
-            'email' => 'seavminhcoding@gmail.com',
+            'email' => self::TEST_ADMIN_EMAIL,
         ]);
     }
 

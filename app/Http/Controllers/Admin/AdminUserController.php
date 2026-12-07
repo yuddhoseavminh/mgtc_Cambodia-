@@ -37,13 +37,14 @@ class AdminUserController extends Controller
             'permissions.*' => ['string', 'max:100'],
         ]);
 
-        $selectedPermissions = collect($validated['permissions'] ?? [])
-            ->filter(static fn (mixed $permission): bool => is_string($permission) && $permission !== '');
-        $isAdmin = (bool) ($validated['is_admin'] ?? false);
-        $role = $validated['role'];
-        $permissions = $selectedPermissions->values()->all();
-
         abort_unless($request->user()?->canDo('users', 'create') || $request->user()?->is_admin, 403);
+
+        $actor = $request->user();
+        // Only super-admins may create super-admins; everyone else can only
+        // grant known permissions that they hold themselves.
+        $isAdmin = $actor->isSuperAdmin() && (bool) ($validated['is_admin'] ?? false);
+        $role = $validated['role'];
+        $permissions = $this->grantablePermissions($actor, $validated['permissions'] ?? []);
 
         $user = User::query()->create([
             'name' => $validated['name'],
@@ -77,9 +78,18 @@ class AdminUserController extends Controller
             'is_admin' => ['nullable', 'boolean'],
         ]);
 
-        $isAdmin = (bool) ($validated['is_admin'] ?? false);
+        $actor = $request->user();
 
-        if ($request->user()?->is($user) && ! $isAdmin) {
+        if (! $actor->isSuperAdmin() && $user->isSuperAdmin()) {
+            return $this->forbiddenSuperAdminChange($request);
+        }
+
+        // Non-super-admins can never change the administrator flag.
+        $isAdmin = $actor->isSuperAdmin()
+            ? (bool) ($validated['is_admin'] ?? false)
+            : (bool) $user->is_admin;
+
+        if ($actor->is($user) && $user->is_admin && ! $isAdmin) {
             if ($request->expectsJson()) {
                 return response()->json([
                     'message' => 'You cannot remove your own administrator access.',
@@ -131,6 +141,10 @@ class AdminUserController extends Controller
     {
         abort_unless($request->user()?->canDo('users', 'delete') || $request->user()?->is_admin, 403);
 
+        if (! $request->user()->isSuperAdmin() && $user->isSuperAdmin()) {
+            return $this->forbiddenSuperAdminChange($request);
+        }
+
         if ($request->user()?->is($user)) {
             if ($request->expectsJson()) {
                 return response()->json([
@@ -166,6 +180,34 @@ class AdminUserController extends Controller
         return redirect()
             ->route('admin.home', ['section' => 'users'])
             ->with('status', 'User account deleted successfully.');
+    }
+
+    /**
+     * @param  array<int, mixed>  $requested
+     * @return list<string>
+     */
+    private function grantablePermissions(User $actor, array $requested): array
+    {
+        return collect($requested)
+            ->filter(static fn (mixed $permission): bool => is_string($permission) && $permission !== '')
+            ->filter(static fn (string $permission): bool => User::isKnownPermission($permission))
+            ->filter(static fn (string $permission): bool => $actor->hasPermission($permission))
+            ->unique()
+            ->values()
+            ->all();
+    }
+
+    private function forbiddenSuperAdminChange(Request $request): JsonResponse|RedirectResponse
+    {
+        $message = 'Only a super administrator can modify a super administrator account.';
+
+        if ($request->expectsJson()) {
+            return response()->json(['message' => $message], 403);
+        }
+
+        return redirect()
+            ->route('admin.home', ['section' => 'users'])
+            ->withErrors(['users' => $message]);
     }
 
     private function hasAnotherAdmin(User $user): bool

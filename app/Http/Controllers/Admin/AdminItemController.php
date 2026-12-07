@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Item;
 use App\Models\ItemVersion;
+use App\Support\UploadStorage;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -153,7 +154,7 @@ class AdminItemController extends Controller
             abort(422, 'Image is required.');
         }
 
-        $filename = Str::uuid().'.'.$file->getClientOriginalExtension();
+        $filename = Str::uuid().'.'.UploadStorage::safeExtension($file);
         $path = $file->storeAs('items/images', $filename, 'public');
 
         if (! is_string($path) || $path === '') {

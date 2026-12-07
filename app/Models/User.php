@@ -52,6 +52,48 @@ class User extends Authenticatable
         ];
     }
 
+    /**
+     * Permission modules that can be granted to non-super-admin users.
+     *
+     * @var list<string>
+     */
+    public const PERMISSION_MODULES = [
+        'dashboard',
+        'reports',
+        'applications',
+        'documents',
+        'courses',
+        'ranks',
+        'levels',
+        'items',
+        'design-template',
+        'course-template',
+        'staff-team',
+        'staff-management',
+        'staff-team-documents',
+        'staff-team-ranks',
+        'test-taking-staff',
+        'test-taking-staff-template',
+        'test-taking-staff-ranks',
+        'test-taking-staff-documents',
+        'register-staff',
+        'users',
+        'profile',
+    ];
+
+    /**
+     * @var list<string>
+     */
+    public const PERMISSION_ACTIONS = ['create', 'read', 'update', 'delete'];
+
+    public static function isKnownPermission(string $permission): bool
+    {
+        [$module, $action] = array_pad(explode('.', $permission, 2), 2, '');
+
+        return in_array($module, self::PERMISSION_MODULES, true)
+            && in_array($action, self::PERMISSION_ACTIONS, true);
+    }
+
     public function isAdmin(): bool
     {
         return $this->hasAdminAccess();

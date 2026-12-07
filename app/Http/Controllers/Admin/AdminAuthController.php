@@ -129,9 +129,21 @@ class AdminAuthController extends Controller
         $normalizedLogin = $this->normalizeLogin($login);
         $lowerLogin = Str::lower($normalizedLogin);
 
-        return User::query()
+        $byEmail = User::query()
             ->whereRaw('LOWER(email) = ?', [$lowerLogin])
-            ->orWhereRaw('LOWER(name) = ?', [$lowerLogin])
             ->first();
+
+        if ($byEmail) {
+            return $byEmail;
+        }
+
+        // Display names are not unique: only allow name-based login when it
+        // identifies exactly one account, otherwise the match is ambiguous.
+        $byName = User::query()
+            ->whereRaw('LOWER(name) = ?', [$lowerLogin])
+            ->limit(2)
+            ->get();
+
+        return $byName->count() === 1 ? $byName->first() : null;
     }
 }

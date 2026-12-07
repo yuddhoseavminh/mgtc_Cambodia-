@@ -4,44 +4,51 @@ namespace App\Http\Controllers\Staff;
 
 use App\Http\Controllers\Controller;
 use App\Models\TeamStaff;
-use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class StaffAuthController extends Controller
 {
-    public function create(Request $request): View|RedirectResponse
+    public function create(Request $request): Response|RedirectResponse
     {
         if (Auth::guard('staff')->check()) {
-            return $request->user('staff')?->must_change_password
-                ? redirect()->route('staff.password.edit')
-                : redirect()->route('staff.profile.show');
+            return redirect()->route('staff.profile.show');
         }
 
-        return view('staff.login');
+        return response()
+            ->view('staff.login')
+            ->header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0')
+            ->header('Pragma', 'no-cache');
     }
 
     public function store(Request $request): RedirectResponse
     {
         $credentials = $request->validate([
-            'username' => ['required', 'string'],
-            'password' => ['required', 'string'],
+            'id_number' => ['required', 'string'],
+        ], [
+            'id_number.required' => 'សូមបញ្ចូលអត្តលេខ។',
         ]);
 
-        $username = preg_replace('/\s+/', ' ', trim($credentials['username'])) ?? '';
-        $username = Str::lower($username);
-        $password = trim($credentials['password']);
-        $staff = TeamStaff::query()
-            ->whereRaw('LOWER(username) = ?', [$username])
-            ->first();
+        $idNumber = preg_replace('/\s+/', ' ', trim($credentials['id_number'])) ?? '';
+        $variants = $this->idNumberVariants($idNumber);
 
-        if (! $staff || ! $this->matchesAnyPasswordVariant($password, $staff->password)) {
+        $staff = $variants === []
+            ? null
+            : TeamStaff::query()
+                ->where(function ($query) use ($variants): void {
+                    foreach ($variants as $variant) {
+                        $query->orWhereRaw('LOWER(TRIM(id_number)) = ?', [$variant]);
+                    }
+                })
+                ->first();
+
+        if (! $staff) {
             throw ValidationException::withMessages([
-                'username' => 'Username or password is incorrect.',
+                'id_number' => 'អត្តលេខមិនត្រឹមត្រូវទេ។',
             ]);
         }
 
@@ -57,7 +64,7 @@ class StaffAuthController extends Controller
             $request->session()->regenerateToken();
 
             throw ValidationException::withMessages([
-                'username' => 'This staff account is inactive.',
+                'id_number' => 'គណនីបុគ្គលិកនេះត្រូវបានផ្អាកដំណើរការ។',
             ]);
         }
 
@@ -65,9 +72,7 @@ class StaffAuthController extends Controller
             'last_login_at' => now(),
         ])->save();
 
-        return $staff->must_change_password
-            ? redirect()->route('staff.password.edit')
-            : redirect()->route('staff.profile.show');
+        return redirect()->route('staff.profile.show');
     }
 
     public function destroy(Request $request): RedirectResponse
@@ -80,21 +85,20 @@ class StaffAuthController extends Controller
             ->with('status', 'You have been logged out.');
     }
 
-    private function matchesAnyPasswordVariant(string $password, string $hashedPassword): bool
+    /**
+     * @return list<string>
+     */
+    private function idNumberVariants(string $idNumber): array
     {
-        $variants = collect([
-            $password,
-            $this->convertLocalizedDigits($password),
-            $this->convertAsciiDigitsToKhmer($password),
-        ])->filter()->unique()->values();
-
-        foreach ($variants as $variant) {
-            if (Hash::check($variant, $hashedPassword)) {
-                return true;
-            }
-        }
-
-        return false;
+        return collect([
+            $idNumber,
+            $this->convertLocalizedDigits($idNumber),
+            $this->convertAsciiDigitsToKhmer($idNumber),
+        ])->map(fn (string $value) => Str::lower($value))
+            ->filter(fn (string $value) => $value !== '')
+            ->unique()
+            ->values()
+            ->all();
     }
 
     private function convertLocalizedDigits(string $value): string

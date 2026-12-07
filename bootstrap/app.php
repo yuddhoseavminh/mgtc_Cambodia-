@@ -5,6 +5,8 @@ use Illuminate\Http\Request;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Session\TokenMismatchException;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -42,6 +44,39 @@ return Application::configure(basePath: dirname(__DIR__))
                     ->withErrors([
                         'upload_total' => 'ទំហំឯកសារសរុបធំពេក។ សូមរក្សាទំហំឯកសារនីមួយៗក្រោម 15 MB និងទំហំសរុបក្រោម 50 MB។',
                     ]);
+            }
+
+            return null;
+        });
+
+        $handleTokenMismatch = static function (Request $request) {
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'message' => 'ទំព័របានផុតកំណត់ សូមព្យាយាមម្តងទៀត។',
+                ], 419);
+            }
+
+            $fallbackUrl = match (true) {
+                $request->is('trainee-check', 'trainee-check/*') => route('trainee.check'),
+                $request->is('staff', 'staff/*') => route('staff.login'),
+                $request->is('admin', 'admin/*') => route('login'),
+                default => url()->previous() ?: route('portal.home'),
+            };
+
+            return redirect($fallbackUrl)
+                ->withInput($request->except(['password', 'password_confirmation', '_token']))
+                ->withErrors([
+                    'session' => 'ទំព័របានផុតកំណត់ សូមព្យាយាមម្តងទៀត។',
+                ]);
+        };
+
+        $exceptions->render(function (TokenMismatchException $exception, Request $request) use ($handleTokenMismatch) {
+            return $handleTokenMismatch($request);
+        });
+
+        $exceptions->render(function (HttpExceptionInterface $exception, Request $request) use ($handleTokenMismatch) {
+            if ($exception->getStatusCode() === 419) {
+                return $handleTokenMismatch($request);
             }
 
             return null;

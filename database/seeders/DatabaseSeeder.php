@@ -17,27 +17,9 @@ class DatabaseSeeder extends Seeder
 
     public function run(): void
     {
+        // Administrator accounts come only from environment variables. Credentials
+        // must never be hardcoded here, because this seeder may run in production.
         $adminUsers = [];
-
-        if (app()->environment(['local', 'testing' , 'production'])) {
-            $adminUsers = [
-                [
-                    'email' => 'seavminhcoding@gmail.com',
-                    'name' => 'System Administrator',
-                    'password' => 'Seavminh1233',
-                ],
-                [
-                    'email' => 'geography.training.center@system.local',
-                    'name' => 'Geography Training Center',
-                    'password' => '99996666',
-                ],
-                [
-                    'email' => 'system.owner@gmail.com',
-                    'name' => 'System Owner',
-                    'password' => 'SystemOwner@123!',
-                ],
-            ];
-        }
 
         $systemOwnerEmail = env('SYSTEM_OWNER_EMAIL');
         $systemOwnerPassword = env('SYSTEM_OWNER_PASSWORD');
@@ -61,8 +43,10 @@ class DatabaseSeeder extends Seeder
             ];
         }
 
+        // firstOrCreate: re-running the seeder never resets an existing admin's
+        // password or privileges.
         foreach (collect($adminUsers)->unique('email')->values() as $adminUser) {
-            User::query()->updateOrCreate(
+            User::query()->firstOrCreate(
                 ['email' => $adminUser['email']],
                 [
                     'name' => $adminUser['name'],
@@ -172,9 +156,8 @@ class DatabaseSeeder extends Seeder
             'staff_subtitle' => 'Manage private staff documents.',
         ];
 
-        if ($portalContent) {
-            $portalContent->update($portalContentPayload);
-        } else {
+        // Only create defaults; never overwrite content an administrator customised.
+        if (! $portalContent) {
             PortalContent::query()->create($portalContentPayload);
         }
 

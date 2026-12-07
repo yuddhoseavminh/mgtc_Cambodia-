@@ -7,6 +7,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Support\Str;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -42,6 +43,31 @@ class AppServiceProvider extends ServiceProvider
                         ])
                         ->setStatusCode(429);
                 });
+        });
+
+        // Staff login and trainee lookup authenticate with an ID number only, so
+        // throttle both per ID (stops hammering one account) and per IP (stops
+        // walking through sequential IDs from one client).
+        RateLimiter::for('id-number-login', function (Request $request) {
+            $idNumber = Str::lower(preg_replace('/\s+/u', '', (string) $request->input('id_number', '')) ?? '');
+            $message = 'មានការព្យាយាមចូលច្រើនពេក។ សូមរង់ចាំបន្តិច ហើយព្យាយាមម្តងទៀត។';
+
+            $respond = function () use ($request, $message) {
+                if ($request->expectsJson()) {
+                    return response()->json(['message' => $message], 429);
+                }
+
+                return back()
+                    ->withInput($request->only('id_number'))
+                    ->withErrors(['id_number' => $message])
+                    ->setStatusCode(429);
+            };
+
+            return [
+                Limit::perMinute(5)->by('id:'.$request->path().'|'.$idNumber)->response($respond),
+                Limit::perMinute(10)->by('ip:'.$request->path().'|'.$request->ip())->response($respond),
+                Limit::perHour(60)->by('ip-hour:'.$request->path().'|'.$request->ip())->response($respond),
+            ];
         });
 
         RateLimiter::for('public-submissions', function (Request $request) {

@@ -129,7 +129,7 @@ class EnsureAdmin
         }
 
         if (str_starts_with($routeName, 'admin.documents.')) {
-            return 'documents.read';
+            return 'documents.' . $action;
         }
 
         if (str_starts_with($routeName, 'team-staff.documents.')) {
