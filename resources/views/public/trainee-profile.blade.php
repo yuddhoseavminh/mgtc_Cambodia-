@@ -279,12 +279,40 @@
             overflow: hidden;
         }
 
+        .profile-avatar-shell {
+            display: block;
+            width: 176px;
+            height: 176px;
+            flex-shrink: 0;
+            padding: 5px;
+        }
+
         .profile-avatar-core {
-            aspect-ratio: 1 / 1;
-            border: 2px solid #ffffff;
+            position: relative;
+            display: block;
+            width: 100%;
+            height: 100%;
+            border: 3px solid #ffffff;
             border-radius: 9999px;
             box-shadow: 0 4px 12px rgba(15, 23, 42, 0.14);
             overflow: hidden;
+        }
+
+        .profile-avatar-core img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            border-radius: 9999px;
+            object-fit: cover;
+            object-position: center top;
+        }
+
+        @media (min-width: 768px) {
+            .profile-avatar-shell {
+                width: 208px;
+                height: 208px;
+            }
         }
 
         .profile-details-box {
@@ -506,12 +534,12 @@
                             <h2 class="px-1 text-base font-black tracking-[0.02em] text-slate-800 md:text-lg">ព័ត៌មានផ្ទាល់ខ្លួនសិក្ខាកាម</h2>
 
                             <div class="profile-summary mx-auto mt-4 flex w-full max-w-xl flex-col items-center">
-                                <div class="profile-avatar-shell grid h-32 w-32 place-items-center rounded-full p-[4px] md:h-40 md:w-40">
-                                    <div class="profile-avatar-core h-full w-full overflow-hidden rounded-full bg-slate-100">
+                                <div class="profile-avatar-shell rounded-full">
+                                    <div class="profile-avatar-core rounded-full bg-slate-100">
                                         @if ($hasAvatarPhoto)
-                                            <img src="{{ route('trainee.profile.avatar') }}" alt="រូបសិក្ខាកាម" class="h-full w-full rounded-full object-cover">
+                                            <img src="{{ route('trainee.profile.avatar') }}" alt="រូបសិក្ខាកាម">
                                         @else
-                                            <div class="flex h-full w-full items-center justify-center rounded-full text-3xl font-black text-emerald-700 md:text-5xl">{{ $avatarInitial }}</div>
+                                            <div class="flex h-full w-full items-center justify-center rounded-full text-5xl font-black text-emerald-700">{{ $avatarInitial }}</div>
                                         @endif
                                     </div>
                                 </div>
