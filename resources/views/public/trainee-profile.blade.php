@@ -425,6 +425,19 @@
             color: #1d4ed8;
         }
 
+        /* Fallbacks for utilities only used on this page, so it renders even with an older CSS build. */
+        .profile-shell .p-3\.5 { padding: 0.875rem; }
+        .profile-shell .bg-sky-50\/90 { background-color: rgba(240, 249, 255, 0.9); }
+        .profile-shell .tracking-\[0\.12em\] { letter-spacing: 0.12em; }
+
+        @media (min-width: 768px) {
+            .profile-shell .md\:h-40 { height: 10rem; }
+            .profile-shell .md\:w-40 { width: 10rem; }
+            .profile-shell .md\:px-5 { padding-left: 1.25rem; padding-right: 1.25rem; }
+            .profile-shell .md\:py-4 { padding-top: 1rem; padding-bottom: 1rem; }
+            .profile-shell .md\:text-lg { font-size: 1.125rem; line-height: 1.75rem; }
+        }
+
         @media (max-width: 767px) {
             .identity-grid-row {
                 grid-template-columns: 1fr;

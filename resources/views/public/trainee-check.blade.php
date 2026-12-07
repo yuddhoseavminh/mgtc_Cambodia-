@@ -1,10 +1,27 @@
 @extends('app')
 
 @section('body')
-    <div class="min-h-screen bg-[radial-gradient(circle_at_top,#064e3b_0%,#052e2b_34%,#020617_100%)] px-4 py-6 sm:px-6">
+    <style>
+        .trainee-check-page {
+            background: radial-gradient(circle at top, #064e3b 0%, #052e2b 34%, #020617 100%);
+        }
+
+        .trainee-check-header {
+            background: linear-gradient(135deg, #0f172a, #065f46);
+            color: #ffffff;
+        }
+
+        .trainee-check-submit {
+            background: linear-gradient(135deg, #047857, #10b981);
+            color: #ffffff;
+            box-shadow: 0 18px 35px rgba(4, 120, 87, 0.35);
+        }
+    </style>
+
+    <div class="min-h-screen trainee-check-page px-4 py-6 sm:px-6">
         <div class="mx-auto flex min-h-[calc(100vh-3rem)] w-full max-w-md items-center">
             <div class="w-full overflow-hidden rounded-[2rem] border border-white/10 bg-white/95 shadow-[0_30px_80px_rgba(0,0,0,0.35)] backdrop-blur">
-                <div class="bg-[linear-gradient(135deg,#0f172a,#065f46)] px-5 py-6 text-white sm:px-6">
+                <div class="trainee-check-header px-5 py-6 text-white sm:px-6">
                     <p class="text-sm font-semibold text-emerald-200">ផតថលសិក្ខាកាម</p>
                     <h1 class="mt-3 text-3xl font-semibold tracking-tight">ត្រួតពិនិត្យទិន្ន័យសិក្ខាកាម</h1>
                     <p class="mt-2 text-sm leading-7 text-slate-200">
@@ -33,7 +50,7 @@
                             <input id="id_number" name="id_number" type="text" value="{{ old('id_number') }}" class="form-input min-h-[3.35rem] bg-white" placeholder="សូមបញ្ចូលអត្តលេខ" autocomplete="off" autofocus required>
                         </div>
 
-                        <button type="submit" class="inline-flex min-h-[3.5rem] w-full items-center justify-center rounded-[1.35rem] bg-[linear-gradient(135deg,#047857,#10b981)] px-5 text-base font-semibold text-white shadow-[0_18px_35px_rgba(4,120,87,0.35)] transition hover:opacity-95">
+                        <button type="submit" class="inline-flex min-h-[3.5rem] w-full items-center justify-center trainee-check-submit rounded-[1.35rem] px-5 text-base font-semibold text-white transition hover:opacity-95">
                             ចូលមើលប្រវត្តិរូប
                         </button>
                     </form>
