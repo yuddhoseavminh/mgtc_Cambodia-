@@ -98,8 +98,20 @@ class PublicTraineeLookupController extends Controller
 
         $application->load(['rank', 'course', 'culturalLevel', 'applicationDocuments.documentRequirement']);
 
+        // Same files as the admin page: active requirements, plus any requirement
+        // (even one deactivated later) that still holds uploaded files for this application.
+        $requirementIdsWithFiles = $application->applicationDocuments
+            ->filter(fn (ApplicationDocument $doc) => $doc->status === ApplicationDocument::STATUS_HAVE && filled($doc->file_path))
+            ->pluck('document_requirement_id')
+            ->filter()
+            ->unique()
+            ->values()
+            ->all();
+
         $documentRequirements = DocumentRequirement::query()
-            ->where('is_active', true)
+            ->where(fn ($query) => $query
+                ->where('is_active', true)
+                ->orWhereIn('id', $requirementIdsWithFiles))
             ->ordered()
             ->get();
 

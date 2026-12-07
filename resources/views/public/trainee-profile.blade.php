@@ -939,6 +939,7 @@
                                             @endif
                                         </div>
 
+                                        @if ($requirement->is_active)
                                         <form method="POST" action="{{ route('trainee.profile.documents.store', $requirement) }}" enctype="multipart/form-data" class="mt-3" data-doc-upload-form data-doc-upload-name="{{ $requirement->name_kh ?: $requirement->name_en }}">
                                             @csrf
                                             <input type="file" name="document_files[]" id="doc-upload-{{ $requirement->id }}" class="doc-upload-input" accept=".pdf,.jpg,.jpeg,.png,.webp,.gif,.heic,.heif,.doc,.docx,image/*,application/pdf" multiple data-doc-upload-input>
@@ -952,6 +953,7 @@
                                             </label>
                                             <p class="doc-upload-hint">PDF, រូបភាព ឬ Word · មិនលើស 15 MB ក្នុងមួយឯកសារ</p>
                                         </form>
+                                        @endif
                                     </article>
                                 @endforeach
                             </div>

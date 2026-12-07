@@ -275,6 +275,54 @@ class PublicTraineeLookupTest extends TestCase
         }
     }
 
+    public function test_trainee_sees_same_files_as_admin_even_for_deactivated_requirement(): void
+    {
+        Storage::fake(UploadStorage::diskName());
+
+        $application = Application::query()->create([
+            'khmer_name' => 'សុខ តារា',
+            'latin_name' => 'Sok Dara',
+            'id_number' => '058999',
+            'rank_id' => Rank::query()->value('id'),
+            'gender' => 'Male',
+            'date_of_birth' => '1995-04-12',
+            'date_of_enlistment' => '2015-06-01',
+            'position' => 'Officer',
+            'unit' => 'Unit 3',
+            'course_id' => Course::query()->value('id'),
+            'cultural_level_id' => CulturalLevel::query()->value('id'),
+            'place_of_birth' => 'Phnom Penh',
+            'current_address' => 'Phnom Penh',
+            'family_situation' => 'Single',
+            'phone_number' => '012999888',
+            'status' => 'Pending',
+            'submitted_at' => now(),
+        ]);
+
+        $requirement = DocumentRequirement::query()->where('is_active', true)->firstOrFail();
+        Storage::disk(UploadStorage::diskName())->put('applications/t/old-form.pdf', 'pdf');
+
+        $application->applicationDocuments()->create([
+            'document_requirement_id' => $requirement->id,
+            'status' => ApplicationDocument::STATUS_HAVE,
+            'file_path' => 'applications/t/old-form.pdf',
+            'original_name' => 'old-form.pdf',
+        ]);
+
+        // Admin later switches this document type off.
+        $requirement->update(['is_active' => false]);
+
+        $adminFileNames = collect($application->fresh()->documents())->pluck('name')->all();
+        $this->assertContains('old-form.pdf', $adminFileNames);
+
+        $this->post('/trainee-check', ['id_number' => '058999']);
+
+        $this->get('/trainee-check/profile')
+            ->assertOk()
+            ->assertSee('old-form.pdf')
+            ->assertDontSee(route('trainee.profile.documents.store', $requirement), false);
+    }
+
     public function test_avatar_follows_latest_uploaded_military_photo(): void
     {
         Storage::fake(UploadStorage::diskName());
