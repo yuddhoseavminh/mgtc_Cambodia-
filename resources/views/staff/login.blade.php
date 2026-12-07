@@ -5,7 +5,7 @@
         <div class="mx-auto flex min-h-[calc(100vh-3rem)] w-full max-w-md items-center">
             <div class="w-full overflow-hidden rounded-[2rem] border border-white/10 bg-white/95 shadow-[0_30px_80px_rgba(0,0,0,0.35)] backdrop-blur">
                 <div class="bg-[linear-gradient(135deg,#111827,#7f1d1d)] px-5 py-6 text-white sm:px-6">
-                    <p class="text-xs font-semibold uppercase tracking-[0.3em] text-rose-200">ផតថលបុគ្គលិក</p>
+                    <p class="text-sm font-semibold text-rose-200">ផតថលបុគ្គលិក</p>
                     <h1 class="mt-3 text-3xl font-semibold tracking-tight">ចូលគណនីបុគ្គលិក</h1>
                     <p class="mt-2 text-sm leading-7 text-slate-200">
                         ប្រើប្រាស់អត្តលេខរបស់អ្នកដើម្បីបើកប្រវត្តិរូបអ្នក និងបញ្ចូលឯកសារផ្សេងៗ។
@@ -39,7 +39,7 @@
                     </form>
 
                     <div class="rounded-[1.5rem] border border-slate-200 bg-slate-50 px-4 py-4">
-                        <p class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">ត្រូវការជំនួយមែនទេ?</p>
+                        <p class="text-sm font-semibold text-slate-500">ត្រូវការជំនួយមែនទេ?</p>
                         <p class="mt-2 text-sm leading-6 text-slate-600">
                             ប្រសិនបើអត្តលេខរបស់អ្នកមិនត្រឹមត្រូវ សូមទាក់ទងមកក្រុមរដ្ឋបាល ដើម្បីផ្ទៀងផ្ទាត់។
                         </p>

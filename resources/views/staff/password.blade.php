@@ -5,7 +5,7 @@
         <div class="mx-auto flex min-h-[calc(100vh-3rem)] w-full max-w-md items-center">
             <div class="w-full overflow-hidden rounded-[2rem] border border-white/10 bg-white/95 shadow-[0_30px_80px_rgba(0,0,0,0.35)] backdrop-blur">
                 <div class="bg-[linear-gradient(135deg,#111827,#7f1d1d)] px-5 py-6 text-white sm:px-6">
-                    <p class="text-xs font-semibold uppercase tracking-[0.3em] text-rose-200">សុវត្ថិភាព</p>
+                    <p class="text-sm font-semibold text-rose-200">សុវត្ថិភាព</p>
                     <h1 class="mt-3 text-3xl font-semibold tracking-tight">ផ្លាស់ប្តូរលេខសម្ងាត់</h1>
                     <p class="mt-2 text-sm leading-7 text-slate-200">
                         {{ $staff?->must_change_password ? 'បានរកឃើញការចូលប្រព័ន្ធជាលើកដំបូង។ លោកអ្នកត្រូវតែបង្កើតលេខសម្ងាត់ថ្មីមួយ មុនពេលអាចបើកមើលទំព័រប្រវត្តិរូបបាន។' : 'ធ្វើបច្ចុប្បន្នភាពលេខសម្ងាត់របស់អ្នក ដើម្បីរក្សាសុវត្ថិភាពគណនីបុគ្គលិករបស់លោកអ្នក។' }}
