@@ -11,6 +11,7 @@
         'ranks'                       => ['subtitle' => 'ការចុះឈ្មោះវគ្គសិក្សា',    'title' => 'ឋានន្តរស័ក្តិ'],
         'levels'                      => ['subtitle' => 'ការចុះឈ្មោះវគ្គសិក្សា',    'title' => 'កម្រិតសិក្សា'],
         'design-template'             => ['subtitle' => 'ប្រព័ន្ធ',                  'title' => 'រចនាទំព័រដើម'],
+        'telegram-contact'            => ['subtitle' => 'ប្រព័ន្ធ',                  'title' => 'ទំនាក់ទំនង Telegram'],
         'staff-team-template'         => ['subtitle' => 'ប្រព័ន្ធ',                  'title' => 'គំរូបុគ្គលិកក្រុមការងារទី៣'],
         'course-template'             => ['subtitle' => 'ប្រព័ន្ធ',                  'title' => 'គំរូវគ្គសិក្សា'],
         'staff-team'                  => ['subtitle' => 'បុគ្គលិកក្រុមការងារទី៣',            'title' => 'បុគ្គលិកក្រុមការងារទី៣'],

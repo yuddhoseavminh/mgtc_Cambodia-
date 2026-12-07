@@ -93,6 +93,7 @@ Route::prefix('admin')->group(function () {
         Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('admin.dashboard');
         Route::get('/portal-content', [AdminPortalContentController::class, 'show'])->name('admin.portal-content.show');
         Route::put('/portal-content', [AdminPortalContentController::class, 'update'])->name('admin.portal-content.update');
+        Route::put('/portal-content/telegram-contact', [AdminPortalContentController::class, 'updateTelegramContact'])->name('admin.portal-content.telegram-contact.update');
         Route::put('/portal-content/course-template', [AdminPortalContentController::class, 'updateCourseTemplate'])->name('admin.portal-content.course-template.update');
         Route::put('/portal-content/test-taking-staff-template', [AdminPortalContentController::class, 'updateTestTakingStaffTemplate'])->name('admin.portal-content.test-taking-staff-template.update');
         Route::put('/profile', [AdminProfileController::class, 'update'])->name('admin.profile.update');

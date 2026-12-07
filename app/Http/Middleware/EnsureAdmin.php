@@ -82,6 +82,7 @@ class EnsureAdmin
                 'ranks' => 'ranks.read',
                 'levels' => 'levels.read',
                 'design-template' => 'design-template.read',
+                'telegram-contact' => 'design-template.read',
                 'staff-team-template' => 'design-template.read',
                 'course-template' => 'course-template.read',
                 'staff-team' => 'staff-team.read',
@@ -112,7 +113,7 @@ class EnsureAdmin
             return 'design-template.read';
         }
 
-        if ($routeName === 'admin.portal-content.update' || $routeName === 'admin.portal-content.course-template.update' || $routeName === 'admin.portal-content.test-taking-staff-template.update') {
+        if ($routeName === 'admin.portal-content.update' || $routeName === 'admin.portal-content.telegram-contact.update' ||$routeName === 'admin.portal-content.course-template.update' || $routeName === 'admin.portal-content.test-taking-staff-template.update') {
             return 'design-template.update';
         }
 

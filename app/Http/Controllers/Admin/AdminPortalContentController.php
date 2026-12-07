@@ -9,6 +9,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 class AdminPortalContentController extends Controller
 {
@@ -27,12 +28,12 @@ class AdminPortalContentController extends Controller
             'description' => ['required', 'string', 'max:1000'],
             'banner_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
             'remove_banner_image' => ['nullable', 'boolean'],
-            'feature_one_title' => ['required', 'string', 'max:255'],
-            'feature_one_description' => ['required', 'string', 'max:500'],
-            'feature_two_title' => ['required', 'string', 'max:255'],
-            'feature_two_description' => ['required', 'string', 'max:500'],
-            'feature_three_title' => ['required', 'string', 'max:255'],
-            'feature_three_description' => ['required', 'string', 'max:500'],
+            'feature_one_title' => ['nullable', 'string', 'max:255'],
+            'feature_one_description' => ['nullable', 'string', 'max:500'],
+            'feature_two_title' => ['nullable', 'string', 'max:255'],
+            'feature_two_description' => ['nullable', 'string', 'max:500'],
+            'feature_three_title' => ['nullable', 'string', 'max:255'],
+            'feature_three_description' => ['nullable', 'string', 'max:500'],
             'course_page_title' => ['nullable', 'string', 'max:255'],
             'course_page_subtitle' => ['nullable', 'string', 'max:255'],
             'course_page_description' => ['nullable', 'string', 'max:1000'],
@@ -49,6 +50,8 @@ class AdminPortalContentController extends Controller
         $content = PortalContent::firstOrCreateDefault();
         $payload = collect($validated)
             ->except(['banner_image', 'remove_banner_image', 'staff_logo', 'remove_staff_logo'])
+            // Feature card fields are no longer edited in the admin UI; never write NULL into them.
+            ->map(fn ($value, string $key) => str_starts_with($key, 'feature_') ? (string) ($value ?? '') : $value)
             ->all();
     
         if ($request->boolean('remove_banner_image') && $content->banner_image_path) {
@@ -109,6 +112,43 @@ class AdminPortalContentController extends Controller
         return redirect()
             ->route('admin.home', ['section' => $redirectSection, 'template_tab' => $templateTab])
             ->with('status', 'បានកែប្រែខ្លឹមសារគម្របគេហទំព័រដោយជោគជ័យ។');
+    }
+
+    public function updateTelegramContact(Request $request): JsonResponse|RedirectResponse
+    {
+        $validated = $request->validate([
+            'telegram_contact_enabled' => ['nullable', 'boolean'],
+            'telegram_contact_url' => [
+                Rule::requiredIf($request->boolean('telegram_contact_enabled')),
+                'nullable',
+                'string',
+                'max:255',
+                function (string $attribute, mixed $value, \Closure $fail): void {
+                    if (filled($value) && PortalContent::normalizeTelegramUrl((string) $value) === null) {
+                        $fail('សូមបញ្ចូល Telegram username (ឧ. @admin) ឬតំណ https://t.me/...');
+                    }
+                },
+            ],
+            'telegram_contact_label' => ['nullable', 'string', 'max:255'],
+        ], [
+            'telegram_contact_url.required' => 'សូមបញ្ចូល Telegram username ឬតំណ។',
+        ]);
+
+        $content = PortalContent::firstOrCreateDefault();
+        $content->update([
+            'telegram_contact_enabled' => $request->boolean('telegram_contact_enabled'),
+            'telegram_contact_url' => PortalContent::normalizeTelegramUrl((string) ($validated['telegram_contact_url'] ?? '')),
+            'telegram_contact_label' => trim((string) ($validated['telegram_contact_label'] ?? '')) ?: null,
+        ]);
+
+        if ($request->expectsJson()) {
+            return response()->json($content->fresh());
+        }
+
+        return redirect()
+            ->route('admin.home', ['section' => 'telegram-contact'])
+            ->with('telegram_contact_status', 'បានរក្សាទុកការកំណត់ Telegram ដោយជោគជ័យ។')
+            ->withFragment('telegram-contact');
     }
 
     public function updateCourseTemplate(Request $request): JsonResponse|RedirectResponse

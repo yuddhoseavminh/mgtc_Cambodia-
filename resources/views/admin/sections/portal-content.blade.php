@@ -115,29 +115,11 @@
                 </div>
             </section>
 
-            <section class="rounded-[1.8rem] border border-slate-200 bg-white p-6 shadow-[0_14px_30px_rgba(15,23,42,0.04)] sm:p-7">
-                <div class="border-b border-slate-100 pb-5">
-                    <p class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">Feature Blocks</p>
-                    <h3 class="mt-2 text-2xl font-semibold tracking-tight text-slate-950">កាតអត្ថបទសង្ខេប</h3>
-                    <p class="mt-2 text-sm leading-6 text-slate-500">កំណត់ចំណងជើង និងពិពណ៌នាសម្រាប់កាតទាំង ៣ នៅលើទំព័រដើម។</p>
-                </div>
-
-                <div class="mt-6 grid gap-5 lg:grid-cols-3">
-                    @foreach (['one', 'two', 'three'] as $index)
-                        <article class="rounded-[1.4rem] border border-slate-200 bg-slate-50 p-5">
-                            <span class="inline-flex rounded-full bg-white px-3 py-1 text-xs font-semibold text-slate-500 ring-1 ring-slate-200">Card {{ strtoupper($index) }}</span>
-                            <div class="mt-4">
-                                <label class="form-label">ចំណងជើង</label>
-                                <input type="text" name="feature_{{ $index }}_title" value="{{ old('feature_'.$index.'_title', $portalContent->{'feature_'.$index.'_title'}) }}" class="form-input bg-white">
-                            </div>
-                            <div class="mt-4">
-                                <label class="form-label">ពិពណ៌នា</label>
-                                <textarea name="feature_{{ $index }}_description" rows="4" class="form-input bg-white">{{ old('feature_'.$index.'_description', $portalContent->{'feature_'.$index.'_description'}) }}</textarea>
-                            </div>
-                        </article>
-                    @endforeach
-                </div>
-            </section>
+            {{-- "កាតអត្ថបទសង្ខេប" (feature cards) editor is hidden; keep the saved values so the form still submits them unchanged. --}}
+            @foreach (['one', 'two', 'three'] as $index)
+                <input type="hidden" name="feature_{{ $index }}_title" value="{{ old('feature_'.$index.'_title', $portalContent->{'feature_'.$index.'_title'}) }}">
+                <input type="hidden" name="feature_{{ $index }}_description" value="{{ old('feature_'.$index.'_description', $portalContent->{'feature_'.$index.'_description'}) }}">
+            @endforeach
         </div>
 
         <div x-show="activeTab === 'staff'" x-transition.opacity.duration.200ms class="space-y-6">

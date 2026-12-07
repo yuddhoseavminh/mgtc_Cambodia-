@@ -144,6 +144,7 @@ class User extends Authenticatable
             'documents' => 'documents.read',
             'items' => 'items.read',
             'design-template' => 'design-template.read',
+            'telegram-contact' => 'design-template.read',
             'staff-team-template' => 'design-template.read',
             'course-template' => 'course-template.read',
             'staff-team' => 'staff-team.read',

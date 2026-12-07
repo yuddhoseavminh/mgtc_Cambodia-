@@ -45,10 +45,12 @@
                         </p>
                     </div>
 
-                    <a href="https://t.me/Seavminh17" target="_blank" class="inline-flex gap-2.5 min-h-[3.2rem] w-full items-center justify-center rounded-[1.25rem] border border-slate-200 bg-white px-5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">
-                        <img src="{{ asset('images/telegram.png') }}" class="h-5 w-5 object-contain" alt="Telegram Logo">
-                        ទំនាក់ទំនងមកក្រុមរដ្ឋបាល (Telegram)
-                    </a>
+                    @if ($telegramContact = \App\Models\PortalContent::telegramContact())
+                        <a href="{{ $telegramContact['url'] }}" target="_blank" rel="noopener noreferrer" class="inline-flex gap-2.5 min-h-[3.2rem] w-full items-center justify-center rounded-[1.25rem] border border-slate-200 bg-white px-5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">
+                            <img src="{{ asset('images/telegram.png') }}" class="h-5 w-5 object-contain" alt="Telegram Logo">
+                            {{ $telegramContact['label'] }}
+                        </a>
+                    @endif
                 </div>
             </div>
         </div>

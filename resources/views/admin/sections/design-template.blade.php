@@ -36,11 +36,6 @@
             'value' => $templateMode['asset_value'],
             'hint' => $templateMode['asset_label'].' កំពុងភ្ជាប់ជាមួយទំព័រនេះ។',
         ],
-        [
-            'label' => 'Feature Cards',
-            'value' => '3',
-            'hint' => 'កាតបង្ហាញសង្ខេបនៅលើទំព័រដើម។',
-        ],
     ];
 
     $quickLinks = [
@@ -82,7 +77,7 @@
         </div>
     </section>
 
-    <section class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+    <section class="grid gap-4 md:grid-cols-2">
         @foreach ($designStats as $card)
             <article class="rounded-[1.6rem] border border-slate-200 bg-white p-5 shadow-[0_14px_30px_rgba(15,23,42,0.04)]">
                 <p class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">{{ $card['label'] }}</p>

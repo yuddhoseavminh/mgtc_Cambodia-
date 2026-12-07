@@ -59,6 +59,7 @@
             'ranks' => ['eyebrow' => 'ការចុះឈ្មោះវគ្គសិក្សា', 'title' => 'ឋានន្តរស័ក្តិ'],
             'levels' => ['eyebrow' => 'ការចុះឈ្មោះវគ្គសិក្សា', 'title' => 'កម្រិតសិក្សា'],
             'design-template' => ['eyebrow' => 'ប្រព័ន្ធ', 'title' => 'រចនាទំព័រដើម'],
+            'telegram-contact' => ['eyebrow' => 'ប្រព័ន្ធ', 'title' => 'ទំនាក់ទំនង Telegram'],
             'staff-team-template' => ['eyebrow' => 'ប្រព័ន្ធ', 'title' => 'គំរូបុគ្គលិកក្រុមការងារទី៣'],
             'course-template' => ['eyebrow' => 'ប្រព័ន្ធ', 'title' => 'គំរូវគ្គសិក្សា'],
             'staff-team' => ['eyebrow' => 'បុគ្គលិកក្រុមការងារទី៣', 'title' => 'បុគ្គលិកក្រុមការងារទី៣'],
@@ -113,6 +114,10 @@
 
                         @if ($section === 'design-template')
                             @include('admin.sections.design-template')
+                        @endif
+
+                        @if ($section === 'telegram-contact')
+                            @include('admin.sections.telegram-contact')
                         @endif
 
                         @if ($section === 'staff-team-template')

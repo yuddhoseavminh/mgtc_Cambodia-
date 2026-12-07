@@ -38,6 +38,7 @@ class AdminPageController extends Controller
             'levels',
             'documents',
             'design-template',
+            'telegram-contact',
             'staff-team-template',
             'course-template',
             'staff-team',
