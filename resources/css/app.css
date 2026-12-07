@@ -1,13 +1,8 @@
 @import 'tailwindcss';
-@import '@fontsource/plus-jakarta-sans/400.css';
-@import '@fontsource/plus-jakarta-sans/500.css';
-@import '@fontsource/plus-jakarta-sans/600.css';
-@import '@fontsource/plus-jakarta-sans/700.css';
 @import '@fontsource/kantumruy-pro/400.css';
 @import '@fontsource/kantumruy-pro/500.css';
 @import '@fontsource/kantumruy-pro/600.css';
 @import '@fontsource/kantumruy-pro/700.css';
-@import '@fontsource/moulpali/400.css';
 @import '@fontsource/noto-sans-khmer/400.css';
 @import '@fontsource/noto-sans-khmer/500.css';
 @import '@fontsource/noto-sans-khmer/600.css';
@@ -19,13 +14,13 @@
 @source '../**/*.jsx';
 
 @theme {
-    --font-sans: 'Plus Jakarta Sans', 'Noto Sans Khmer', ui-sans-serif, sans-serif;
+    --font-sans: 'Kantumruy Pro', 'Noto Sans Khmer', ui-sans-serif, sans-serif;
 }
 
 :root {
     color-scheme: light;
-    --admin-font-sans: 'Kantumruy Pro', 'Noto Sans Khmer', 'Plus Jakarta Sans', sans-serif;
-    --admin-font-title: 'Moulpali', 'Kantumruy Pro', 'Noto Sans Khmer', 'Plus Jakarta Sans', sans-serif;
+    --admin-font-sans: 'Kantumruy Pro', 'Noto Sans Khmer', sans-serif;
+    --admin-font-title: 'Kantumruy Pro', 'Noto Sans Khmer', sans-serif;
 }
 
 html,
@@ -35,7 +30,7 @@ body {
 
 body {
     margin: 0;
-    font-family: 'Plus Jakarta Sans', 'Noto Sans Khmer', sans-serif;
+    font-family: 'Kantumruy Pro', 'Noto Sans Khmer', sans-serif;
     background: #F9FAFB;
 }
 
@@ -716,7 +711,7 @@ body[data-admin-sidebar-open='true'] {
 
 .admin-title-font {
     font-family: var(--admin-font-title);
-    font-weight: 400;
+    font-weight: 700;
     line-height: 1.35;
     letter-spacing: 0.01em;
 }
@@ -734,7 +729,7 @@ body[data-admin-sidebar-open='true'] {
 .admin-app .dashboard-hero > div > h2,
 .admin-app .dashboard-hero > div > h3 {
     font-family: var(--admin-font-title);
-    font-weight: 400;
+    font-weight: 700;
     line-height: 1.35;
     letter-spacing: 0.01em;
 }

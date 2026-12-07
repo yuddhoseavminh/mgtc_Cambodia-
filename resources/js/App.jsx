@@ -90,7 +90,7 @@ const theme = createTheme({
         borderRadius: 12,
     },
     typography: {
-        fontFamily: '"Plus Jakarta Sans", "Noto Sans Khmer", sans-serif',
+        fontFamily: '"Kantumruy Pro", "Noto Sans Khmer", sans-serif',
         h1: {
             fontWeight: 700,
             letterSpacing: '-0.03em',

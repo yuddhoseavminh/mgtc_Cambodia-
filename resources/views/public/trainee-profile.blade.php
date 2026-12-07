@@ -488,11 +488,58 @@
                         </section>
                     @endif
 
-                    <section class="grid grid-cols-1 items-stretch gap-4 lg:grid-cols-[1.5fr_0.9fr] lg:gap-6">
-                        <article class="ui-card profile-personal-card flex h-full flex-col p-4 md:p-6">
+                    <section>
+                        <article class="ui-card profile-personal-card flex flex-col p-4 md:p-6">
                             <h2 class="px-1 text-base font-black tracking-[0.02em] text-slate-800 md:text-lg">ព័ត៌មានផ្ទាល់ខ្លួនសិក្ខាកាម</h2>
 
-                            <div class="identity-list-mobile-compact mt-4 flex-1">
+                            <div class="profile-summary mx-auto mt-4 flex w-full max-w-xl flex-col items-center">
+                                <div class="profile-avatar-shell grid h-32 w-32 place-items-center rounded-full p-[4px] md:h-40 md:w-40">
+                                    <div class="profile-avatar-core h-full w-full overflow-hidden rounded-full bg-slate-100">
+                                        @if ($hasAvatarPhoto)
+                                            <img src="{{ route('trainee.profile.avatar') }}" alt="រូបសិក្ខាកាម" class="h-full w-full rounded-full object-cover">
+                                        @else
+                                            <div class="flex h-full w-full items-center justify-center rounded-full text-3xl font-black text-emerald-700 md:text-5xl">{{ $avatarInitial }}</div>
+                                        @endif
+                                    </div>
+                                </div>
+
+                                <div class="profile-details-box mt-4 w-full text-center">
+                                    <p class="profile-id-chip">{{ $application->id_number ?: '---' }}</p>
+                                    <p class="profile-name-kh">{{ $application->khmer_name ?: '-' }}</p>
+                                    <p class="profile-name-latin">{{ $application->latin_name ?: '-' }}</p>
+
+                                    <div class="profile-meta-list">
+                                        <div class="profile-meta-pill">
+                                            <span class="profile-meta-label">វគ្គសិក្សា</span>
+                                            <span class="profile-meta-value">{{ $application->course?->name ?: '-' }}</span>
+                                        </div>
+                                        <div class="profile-meta-pill">
+                                            <span class="profile-meta-label">កងឯកភាព</span>
+                                            <span class="profile-meta-value">{{ $application->unit ?: '-' }}</span>
+                                        </div>
+                                        <div class="profile-meta-pill">
+                                            <span class="profile-meta-label">ឋានន្តរស័ក្តិ</span>
+                                            <span class="profile-meta-value">{{ $application->rank?->name_kh ?: '-' }}</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <span class="profile-account-status mt-4 {{ $currentStatusMeta['class'] }}">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                                        <polyline points="20 6 9 17 4 12"></polyline>
+                                    </svg>
+                                    ស្ថានភាព៖ {{ $currentStatusMeta['label'] }}
+                                </span>
+
+                                @if (filled(trim((string) $application->admin_notes)))
+                                    <div class="mt-4 w-full rounded-2xl border border-sky-200 bg-sky-50/90 px-4 py-3 text-left">
+                                        <p class="text-[11px] font-bold uppercase tracking-[0.12em] text-sky-700">កំណត់ចំណាំពីក្រុមរដ្ឋបាល</p>
+                                        <p class="mt-1 whitespace-pre-line text-sm leading-6 text-slate-700">{{ $application->admin_notes }}</p>
+                                    </div>
+                                @endif
+                            </div>
+
+                            <div class="identity-list-mobile-compact mt-5">
                                 @foreach ($identityFieldRows as $row)
                                     <div class="identity-grid-row">
                                         @for ($cell = 0; $cell < 2; $cell++)
@@ -568,71 +615,6 @@
                                         @endfor
                                     </div>
                                 @endforeach
-                            </div>
-                        </article>
-
-                        <article class="ui-card profile-account-card flex h-full flex-col p-4 md:p-6">
-                            <h2 class="text-center text-base font-black tracking-[0.02em] text-slate-800 md:text-lg">បទឧទ្ទេសនាម</h2>
-
-                            <div class="mt-4 flex flex-1 flex-col items-center">
-                                <div class="profile-avatar-shell grid h-32 w-32 place-items-center rounded-full p-[4px] md:h-40 md:w-40">
-                                    <div class="profile-avatar-core h-full w-full overflow-hidden rounded-full bg-slate-100">
-                                        @if ($hasAvatarPhoto)
-                                            <img src="{{ route('trainee.profile.avatar') }}" alt="រូបសិក្ខាកាម" class="h-full w-full rounded-full object-cover">
-                                        @else
-                                            <div class="flex h-full w-full items-center justify-center rounded-full text-3xl font-black text-emerald-700 md:text-5xl">{{ $avatarInitial }}</div>
-                                        @endif
-                                    </div>
-                                </div>
-
-                                <div class="profile-details-box mt-4 w-full text-center">
-                                    <p class="profile-id-chip">{{ $application->id_number ?: '---' }}</p>
-                                    <p class="profile-name-kh">{{ $application->khmer_name ?: '-' }}</p>
-                                    <p class="profile-name-latin">{{ $application->latin_name ?: '-' }}</p>
-
-                                    <div class="profile-meta-list">
-                                        <div class="profile-meta-pill">
-                                            <span class="profile-meta-label">វគ្គសិក្សា</span>
-                                            <span class="profile-meta-value">{{ $application->course?->name ?: '-' }}</span>
-                                        </div>
-                                        <div class="profile-meta-pill">
-                                            <span class="profile-meta-label">កងឯកភាព</span>
-                                            <span class="profile-meta-value">{{ $application->unit ?: '-' }}</span>
-                                        </div>
-                                        <div class="profile-meta-pill">
-                                            <span class="profile-meta-label">ឋានន្តរស័ក្តិ</span>
-                                            <span class="profile-meta-value">{{ $application->rank?->name_kh ?: '-' }}</span>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <span class="profile-account-status mt-4 {{ $currentStatusMeta['class'] }}">
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
-                                        <polyline points="20 6 9 17 4 12"></polyline>
-                                    </svg>
-                                    ស្ថានភាព៖ {{ $currentStatusMeta['label'] }}
-                                </span>
-
-                                @if (filled(trim((string) $application->admin_notes)))
-                                    <div class="mt-4 w-full rounded-2xl border border-sky-200 bg-sky-50/90 px-4 py-3 text-left">
-                                        <p class="text-[11px] font-bold uppercase tracking-[0.12em] text-sky-700">កំណត់ចំណាំពីក្រុមរដ្ឋបាល</p>
-                                        <p class="mt-1 whitespace-pre-line text-sm leading-6 text-slate-700">{{ $application->admin_notes }}</p>
-                                    </div>
-                                @endif
-
-                                <div class="mt-5 w-full space-y-2.5 pt-2">
-                                    <form method="POST" action="{{ route('trainee.logout') }}">
-                                        @csrf
-                                        <button type="submit" class="inline-flex h-12 w-full items-center justify-center gap-2 rounded-2xl border border-rose-200 bg-rose-50 text-sm font-bold text-rose-700 transition hover:bg-rose-100">
-                                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                                                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
-                                                <polyline points="16 17 21 12 16 7"></polyline>
-                                                <line x1="21" y1="12" x2="9" y2="12"></line>
-                                            </svg>
-                                            ចាកចេញ
-                                        </button>
-                                    </form>
-                                </div>
                             </div>
                         </article>
                     </section>
