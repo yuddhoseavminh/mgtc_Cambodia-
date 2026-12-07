@@ -42,6 +42,7 @@ Route::post('/trainee-check', [PublicTraineeLookupController::class, 'store'])->
 Route::post('/trainee-check/logout', [PublicTraineeLookupController::class, 'destroy'])->name('trainee.logout');
 Route::get('/trainee-check/profile', [PublicTraineeLookupController::class, 'profile'])->name('trainee.profile.show');
 Route::get('/trainee-check/profile/avatar', [PublicTraineeLookupController::class, 'avatar'])->name('trainee.profile.avatar');
+Route::post('/trainee-check/profile/documents/{documentRequirement}', [PublicTraineeLookupController::class, 'storeDocument'])->middleware('throttle:20,1')->name('trainee.profile.documents.store');
 Route::get('/trainee-check/profile/documents/{applicationDocument}/show', [PublicTraineeLookupController::class, 'showDocument'])->name('trainee.profile.documents.show');
 Route::get('/trainee-check/profile/documents/{applicationDocument}/download', [PublicTraineeLookupController::class, 'downloadDocument'])->name('trainee.profile.documents.download');
 Route::get('/portal-banner-image', PortalBannerImageController::class)->name('portal.banner-image');

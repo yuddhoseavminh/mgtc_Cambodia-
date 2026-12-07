@@ -8,7 +8,9 @@ use App\Models\Course;
 use App\Models\CulturalLevel;
 use App\Models\DocumentRequirement;
 use App\Models\Rank;
+use App\Support\UploadStorage;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -146,6 +148,138 @@ class PublicTraineeLookupTest extends TestCase
 
         $this->get('/trainee-check/profile')
             ->assertRedirect(route('trainee.check'));
+    }
+
+    public function test_trainee_can_upload_documents_from_profile(): void
+    {
+        Storage::fake(UploadStorage::diskName());
+
+        $application = Application::query()->create([
+            'khmer_name' => 'សុខ តារា',
+            'latin_name' => 'Sok Dara',
+            'id_number' => '058999',
+            'rank_id' => Rank::query()->value('id'),
+            'gender' => 'Male',
+            'date_of_birth' => '1995-04-12',
+            'date_of_enlistment' => '2015-06-01',
+            'position' => 'Officer',
+            'unit' => 'Unit 3',
+            'course_id' => Course::query()->value('id'),
+            'cultural_level_id' => CulturalLevel::query()->value('id'),
+            'place_of_birth' => 'Phnom Penh',
+            'current_address' => 'Phnom Penh',
+            'family_situation' => 'Single',
+            'phone_number' => '012999888',
+            'status' => 'Pending',
+            'submitted_at' => now(),
+        ]);
+
+        $requirement = DocumentRequirement::query()->where('is_active', true)->firstOrFail();
+
+        ApplicationDocument::query()->create([
+            'application_id' => $application->id,
+            'document_requirement_id' => $requirement->id,
+            'status' => ApplicationDocument::STATUS_DONT_HAVE,
+            'file_path' => null,
+            'original_name' => null,
+        ]);
+
+        // Not logged in: upload is refused.
+        $this->post(route('trainee.profile.documents.store', $requirement), [
+            'document_files' => [UploadedFile::fake()->create('a.pdf', 10, 'application/pdf')],
+        ])->assertRedirect(route('trainee.check'));
+
+        $this->assertDatabaseMissing('application_documents', [
+            'application_id' => $application->id,
+            'status' => ApplicationDocument::STATUS_HAVE,
+        ]);
+
+        $this->post('/trainee-check', ['id_number' => '058999']);
+
+        $this->post(route('trainee.profile.documents.store', $requirement), [
+            'document_files' => [
+                UploadedFile::fake()->create('certificate.pdf', 50, 'application/pdf'),
+                UploadedFile::fake()->image('photo.jpg'),
+            ],
+        ])->assertRedirect()->assertSessionHas('document_status');
+
+        $uploaded = ApplicationDocument::query()
+            ->where('application_id', $application->id)
+            ->where('document_requirement_id', $requirement->id)
+            ->get();
+
+        $this->assertCount(2, $uploaded);
+        $this->assertTrue($uploaded->every(fn ($doc) => $doc->status === ApplicationDocument::STATUS_HAVE));
+        $this->assertEqualsCanonicalizing(['certificate.pdf', 'photo.jpg'], $uploaded->pluck('original_name')->all());
+        $uploaded->each(fn ($doc) => Storage::disk(UploadStorage::diskName())->assertExists($doc->file_path));
+
+        $this->get('/trainee-check/profile')
+            ->assertOk()
+            ->assertSee('certificate.pdf');
+
+        $this->get(route('trainee.profile.documents.download', $uploaded->first()))
+            ->assertOk();
+
+        // Disallowed file types are rejected.
+        $this->post(route('trainee.profile.documents.store', $requirement), [
+            'document_files' => [UploadedFile::fake()->create('script.php', 1, 'application/x-php')],
+        ])->assertSessionHasErrors('document_files.0');
+
+        $this->assertSame(2, ApplicationDocument::query()->where('application_id', $application->id)->count());
+    }
+
+    public function test_avatar_follows_latest_uploaded_military_photo(): void
+    {
+        Storage::fake(UploadStorage::diskName());
+
+        $application = Application::query()->create([
+            'khmer_name' => 'សុខ តារា',
+            'latin_name' => 'Sok Dara',
+            'id_number' => '058999',
+            'rank_id' => Rank::query()->value('id'),
+            'gender' => 'Male',
+            'date_of_birth' => '1995-04-12',
+            'date_of_enlistment' => '2015-06-01',
+            'position' => 'Officer',
+            'unit' => 'Unit 3',
+            'course_id' => Course::query()->value('id'),
+            'cultural_level_id' => CulturalLevel::query()->value('id'),
+            'place_of_birth' => 'Phnom Penh',
+            'current_address' => 'Phnom Penh',
+            'family_situation' => 'Single',
+            'phone_number' => '012999888',
+            'status' => 'Pending',
+            'submitted_at' => now(),
+        ]);
+
+        $photoRequirement = DocumentRequirement::query()->where('slug', 'military-photos')->firstOrFail();
+
+        $this->post('/trainee-check', ['id_number' => '058999']);
+
+        $this->post(route('trainee.profile.documents.store', $photoRequirement), [
+            'document_files' => [UploadedFile::fake()->image('first.jpg')],
+        ])->assertSessionHas('document_status');
+
+        $first = ApplicationDocument::query()->where('application_id', $application->id)->latest('id')->firstOrFail();
+
+        $this->get('/trainee-check/profile')
+            ->assertSee(route('trainee.profile.avatar', ['v' => $first->id]), false);
+
+        $this->post(route('trainee.profile.documents.store', $photoRequirement), [
+            'document_files' => [UploadedFile::fake()->image('second.jpg')],
+        ])->assertSessionHas('document_status');
+
+        $second = ApplicationDocument::query()->where('application_id', $application->id)->latest('id')->firstOrFail();
+        $this->assertNotSame($first->id, $second->id);
+
+        $this->get('/trainee-check/profile')
+            ->assertSee(route('trainee.profile.avatar', ['v' => $second->id]), false);
+
+        $avatar = $this->get(route('trainee.profile.avatar'))->assertOk();
+        $this->assertSame(
+            Storage::disk(UploadStorage::diskName())->get($second->file_path),
+            $avatar->streamedContent(),
+        );
     }
 
     public function test_trainee_can_login_with_khmer_digits_and_invalid_id_is_rejected(): void

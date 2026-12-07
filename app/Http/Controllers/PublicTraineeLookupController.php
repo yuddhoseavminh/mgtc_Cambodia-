@@ -12,6 +12,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -19,6 +20,12 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 class PublicTraineeLookupController extends Controller
 {
     public const SESSION_KEY = 'trainee_application_id';
+
+    private const ALLOWED_DOCUMENT_EXTENSIONS = 'pdf,jpg,jpeg,png,webp,gif,heic,heif,doc,docx';
+
+    private const MAX_FILE_KILOBYTES = 15360;
+
+    private const MAX_FILES_PER_UPLOAD = 10;
 
     public function create(Request $request): Response|RedirectResponse
     {
@@ -103,6 +110,7 @@ class PublicTraineeLookupController extends Controller
             'matchingApplications' => $matchingApplications,
             'documentRequirements' => $documentRequirements,
             'hasAvatarPhoto' => $avatarDocument !== null,
+            'avatarVersion' => $avatarDocument?->id,
             'portalContent' => PortalContent::query()->first(),
         ]);
     }
@@ -164,6 +172,72 @@ class PublicTraineeLookupController extends Controller
         );
     }
 
+    public function storeDocument(Request $request, DocumentRequirement $documentRequirement): RedirectResponse
+    {
+        $application = $this->resolveSessionApplication($request);
+
+        if (! $application) {
+            return redirect()->route('trainee.check');
+        }
+
+        abort_unless($documentRequirement->is_active, 404);
+
+        $request->validate([
+            'document_files' => ['required', 'array', 'min:1', 'max:'.self::MAX_FILES_PER_UPLOAD],
+            'document_files.*' => ['file', 'mimes:'.self::ALLOWED_DOCUMENT_EXTENSIONS, 'max:'.self::MAX_FILE_KILOBYTES],
+        ], [
+            'document_files.required' => 'សូមជ្រើសរើសឯកសារយ៉ាងហោចណាស់មួយ។',
+            'document_files.max' => 'អាចបញ្ចូលបានច្រើនបំផុត '.self::MAX_FILES_PER_UPLOAD.' ឯកសារក្នុងមួយដង។',
+            'document_files.*.mimes' => 'ប្រភេទឯកសារមិនត្រូវបានអនុញ្ញាតទេ (PDF, រូបភាព, Word)។',
+            'document_files.*.max' => 'ឯកសារនីមួយៗត្រូវមានទំហំមិនលើស 15 MB។',
+            'document_files.*.uploaded' => 'បញ្ចូលឯកសារមិនបានសម្រេច។ សូមព្យាយាមម្តងទៀត។',
+        ]);
+
+        $folder = $this->documentFolderFor($application);
+        $storedPaths = [];
+
+        try {
+            DB::transaction(function () use ($request, $application, $documentRequirement, $folder, &$storedPaths): void {
+                // Drop "don't have" placeholder rows: the requirement now has real files.
+                $application->applicationDocuments()
+                    ->where('document_requirement_id', $documentRequirement->id)
+                    ->where(fn ($query) => $query
+                        ->where('status', '!=', ApplicationDocument::STATUS_HAVE)
+                        ->orWhereNull('file_path'))
+                    ->delete();
+
+                foreach ($request->file('document_files', []) as $file) {
+                    $path = UploadStorage::storeAs(
+                        $file,
+                        $folder,
+                        $documentRequirement->slug.'-'.Str::uuid().'.'.UploadStorage::safeExtension($file),
+                    );
+                    $storedPaths[] = $path;
+
+                    $application->applicationDocuments()->create([
+                        'document_requirement_id' => $documentRequirement->id,
+                        'status' => ApplicationDocument::STATUS_HAVE,
+                        'file_path' => $path,
+                        'original_name' => $file->getClientOriginalName(),
+                    ]);
+                }
+            });
+        } catch (\Throwable $exception) {
+            UploadStorage::delete($storedPaths);
+            report($exception);
+
+            return redirect()
+                ->route('trainee.profile.show', ['application' => $application->id])
+                ->withErrors(['document_files' => 'បញ្ចូលឯកសារមិនបានសម្រេច។ សូមព្យាយាមម្តងទៀត។'])
+                ->withFragment('documents');
+        }
+
+        return redirect()
+            ->route('trainee.profile.show', ['application' => $application->id])
+            ->with('document_status', 'បានបញ្ចូលឯកសារ "'.($documentRequirement->name_kh ?: $documentRequirement->name_en).'" ដោយជោគជ័យ។')
+            ->withFragment('documents');
+    }
+
     public function destroy(Request $request): RedirectResponse
     {
         $request->session()->forget(self::SESSION_KEY);
@@ -196,6 +270,27 @@ class PublicTraineeLookupController extends Controller
         abort_unless(in_array($applicationDocument->application_id, $allowedIds, true), 403);
 
         return $sessionApplication;
+    }
+
+    /**
+     * Keep new uploads next to the application's existing files when possible.
+     */
+    private function documentFolderFor(Application $application): string
+    {
+        $existingPath = $application->applicationDocuments()
+            ->whereNotNull('file_path')
+            ->where('file_path', 'like', 'applications/%/%')
+            ->value('file_path');
+
+        if (is_string($existingPath) && $existingPath !== '') {
+            $folder = dirname($existingPath);
+
+            if ($folder !== '.' && $folder !== 'applications/documents') {
+                return $folder;
+            }
+        }
+
+        return 'applications/'.Str::uuid();
     }
 
     /**
@@ -235,6 +330,8 @@ class PublicTraineeLookupController extends Controller
 
                 return in_array($ext, $imageExtensions, true) && UploadStorage::exists($doc->file_path);
             })
+            // Newest photo first: uploading a new military photo replaces the avatar.
+            ->sortByDesc('id')
             ->values();
 
         return $photoDocs->first(fn (ApplicationDocument $doc) => $doc->documentRequirement?->slug === 'military-photos');

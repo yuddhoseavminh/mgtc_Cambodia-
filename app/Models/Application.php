@@ -89,7 +89,7 @@ class Application extends Model
 
     public function applicationDocuments(): HasMany
     {
-        return $this->hasMany(ApplicationDocument::class);
+        return $this->hasMany(ApplicationDocument::class)->orderBy('id');
     }
 
     public function document(string $type): ?array

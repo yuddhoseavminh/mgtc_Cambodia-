@@ -447,6 +447,194 @@
             color: #334155;
         }
 
+        .doc-upload-input {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            opacity: 0;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .doc-upload-btn {
+            display: flex;
+            width: 100%;
+            min-height: 40px;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            border: 1px solid #a7f3d0;
+            border-radius: 10px;
+            background: #ecfdf5;
+            padding: 8px 12px;
+            font-size: 13px;
+            font-weight: 700;
+            color: #047857;
+            cursor: pointer;
+            transition: background 0.16s ease;
+        }
+
+        .doc-upload-btn:hover {
+            background: #d1fae5;
+        }
+
+        .doc-upload-btn[data-busy='true'] {
+            cursor: wait;
+            opacity: 0.7;
+        }
+
+        .doc-upload-hint {
+            margin-top: 6px;
+            text-align: center;
+            font-size: 10px;
+            font-weight: 600;
+            color: #64748b;
+        }
+
+        .upload-confirm {
+            position: fixed;
+            inset: 0;
+            z-index: 70;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .upload-confirm.is-open {
+            display: flex;
+        }
+
+        .upload-confirm-backdrop {
+            position: absolute;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.5);
+            backdrop-filter: blur(3px);
+        }
+
+        .upload-confirm-panel {
+            position: relative;
+            width: 100%;
+            max-width: 420px;
+            max-height: calc(100vh - 32px);
+            overflow-y: auto;
+            border-radius: 20px;
+            background: #ffffff;
+            padding: 22px 20px 18px;
+            text-align: center;
+            box-shadow: 0 24px 60px rgba(15, 23, 42, 0.3);
+        }
+
+        .upload-confirm-icon {
+            display: grid;
+            width: 52px;
+            height: 52px;
+            margin: 0 auto;
+            place-items: center;
+            border-radius: 9999px;
+            background: #ecfdf5;
+            color: #047857;
+        }
+
+        .upload-confirm-heading {
+            margin-top: 12px;
+            font-size: 16px;
+            font-weight: 800;
+            line-height: 1.5;
+            color: #0f172a;
+        }
+
+        .upload-confirm-sub {
+            margin-top: 4px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #475569;
+        }
+
+        .upload-confirm-list {
+            margin: 14px 0 0;
+            padding: 0;
+            list-style: none;
+            display: grid;
+            gap: 6px;
+            text-align: left;
+        }
+
+        .upload-confirm-list li {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            border: 1px solid #dbe5f1;
+            border-radius: 10px;
+            background: #f8fbff;
+            padding: 8px 10px;
+        }
+
+        .upload-confirm-file-name {
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            font-size: 12px;
+            font-weight: 700;
+            color: #334155;
+        }
+
+        .upload-confirm-file-size {
+            flex-shrink: 0;
+            font-size: 11px;
+            font-weight: 600;
+            color: #64748b;
+        }
+
+        .upload-confirm-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 18px;
+        }
+
+        .upload-confirm-btn {
+            min-height: 44px;
+            border-radius: 12px;
+            padding: 0 12px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .upload-confirm-btn-cancel {
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            color: #334155;
+        }
+
+        .upload-confirm-btn-ok {
+            border: 1px solid #047857;
+            background: linear-gradient(135deg, #047857, #10b981);
+            color: #ffffff;
+        }
+
+        .doc-alert {
+            border-radius: 12px;
+            padding: 10px 14px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .doc-alert-success {
+            border: 1px solid #a7f3d0;
+            background: #ecfdf5;
+            color: #047857;
+        }
+
+        .doc-alert-error {
+            border: 1px solid #fecdd3;
+            background: #fff1f2;
+            color: #be123c;
+        }
+
         .btn-soft {
             border-color: #bfdbfe;
             background: #eff6ff;
@@ -537,7 +725,7 @@
                                 <div class="profile-avatar-shell rounded-full">
                                     <div class="profile-avatar-core rounded-full bg-slate-100">
                                         @if ($hasAvatarPhoto)
-                                            <img src="{{ route('trainee.profile.avatar') }}" alt="រូបសិក្ខាកាម">
+                                            <img src="{{ route('trainee.profile.avatar', ['v' => $avatarVersion]) }}" alt="រូបសិក្ខាកាម">
                                         @else
                                             <div class="flex h-full w-full items-center justify-center rounded-full text-5xl font-black text-emerald-700">{{ $avatarInitial }}</div>
                                         @endif
@@ -660,13 +848,23 @@
                         </article>
                     </section>
 
-                    <section class="ui-card doc-panel p-4 md:p-5">
+                    <section id="documents" class="ui-card doc-panel p-4 md:p-5">
                         <div class="mb-4 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                             <div>
                                 <h3 class="text-sm font-bold text-slate-800 md:text-base">ឯកសារភ្ជាប់របស់សិក្ខាកាម</h3>
                                 <p class="mt-0.5 text-xs font-medium text-slate-500">ពិនិត្យស្ថានភាពឯកសារដែលបានបញ្ចូលក្នុងប្រព័ន្ធចុះឈ្មោះ។</p>
                             </div>
                         </div>
+
+                        @if (session('document_status'))
+                            <div class="doc-alert doc-alert-success mb-4">{{ session('document_status') }}</div>
+                        @endif
+
+                        @if ($errors->has('document_files') || $errors->has('document_files.*'))
+                            <div class="doc-alert doc-alert-error mb-4">
+                                {{ $errors->first('document_files') ?: collect($errors->get('document_files.*'))->flatten()->first() }}
+                            </div>
+                        @endif
 
                         <div class="mb-4 flex flex-wrap items-center gap-2">
                             <button type="button" class="filter-chip px-3 py-1.5 text-xs font-semibold" data-doc-filter data-filter-value="all" data-active="true">
@@ -740,6 +938,20 @@
                                                 </div>
                                             @endif
                                         </div>
+
+                                        <form method="POST" action="{{ route('trainee.profile.documents.store', $requirement) }}" enctype="multipart/form-data" class="mt-3" data-doc-upload-form data-doc-upload-name="{{ $requirement->name_kh ?: $requirement->name_en }}">
+                                            @csrf
+                                            <input type="file" name="document_files[]" id="doc-upload-{{ $requirement->id }}" class="doc-upload-input" accept=".pdf,.jpg,.jpeg,.png,.webp,.gif,.heic,.heif,.doc,.docx,image/*,application/pdf" multiple data-doc-upload-input>
+                                            <label for="doc-upload-{{ $requirement->id }}" class="doc-upload-btn" data-doc-upload-label>
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                                    <polyline points="17 8 12 3 7 8"></polyline>
+                                                    <line x1="12" y1="3" x2="12" y2="15"></line>
+                                                </svg>
+                                                <span data-doc-upload-text>{{ $summary['isCompleted'] ? 'បញ្ចូលឯកសារបន្ថែម' : 'បញ្ចូលឯកសារ' }}</span>
+                                            </label>
+                                            <p class="doc-upload-hint">PDF, រូបភាព ឬ Word · មិនលើស 15 MB ក្នុងមួយឯកសារ</p>
+                                        </form>
                                     </article>
                                 @endforeach
                             </div>
@@ -760,6 +972,26 @@
                         @endif
                     </section>
                 </main>
+            </div>
+        </div>
+    </div>
+
+    <div class="upload-confirm" data-upload-confirm role="dialog" aria-modal="true" aria-labelledby="upload-confirm-heading" aria-hidden="true">
+        <div class="upload-confirm-backdrop" data-upload-confirm-cancel></div>
+        <div class="upload-confirm-panel">
+            <div class="upload-confirm-icon" aria-hidden="true">
+                <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="17 8 12 3 7 8"></polyline>
+                    <line x1="12" y1="3" x2="12" y2="15"></line>
+                </svg>
+            </div>
+            <p id="upload-confirm-heading" class="upload-confirm-heading">តើអ្នកប្រាកដថាចង់បញ្ចូលឯកសារនេះមែនទេ?</p>
+            <p class="upload-confirm-sub">សម្រាប់៖ <span data-upload-confirm-title></span></p>
+            <ul class="upload-confirm-list" data-upload-confirm-list></ul>
+            <div class="upload-confirm-actions">
+                <button type="button" class="upload-confirm-btn upload-confirm-btn-cancel" data-upload-confirm-cancel>បោះបង់</button>
+                <button type="button" class="upload-confirm-btn upload-confirm-btn-ok" data-upload-confirm-ok>បញ្ជាក់</button>
             </div>
         </div>
     </div>
@@ -818,6 +1050,124 @@
                     if (visibleCountEl) {
                         visibleCountEl.textContent = String(visibleCount);
                     }
+                });
+            });
+
+            const confirmModal = document.querySelector('[data-upload-confirm]');
+            const confirmTitle = document.querySelector('[data-upload-confirm-title]');
+            const confirmList = document.querySelector('[data-upload-confirm-list]');
+            const confirmOk = document.querySelector('[data-upload-confirm-ok]');
+            let pendingUpload = null;
+
+            const formatSize = (bytes) => {
+                if (bytes >= 1048576) {
+                    return (bytes / 1048576).toFixed(1) + ' MB';
+                }
+                if (bytes >= 1024) {
+                    return (bytes / 1024).toFixed(1) + ' KB';
+                }
+                return bytes + ' B';
+            };
+
+            const closeConfirm = (cancelled) => {
+                if (!confirmModal) {
+                    return;
+                }
+                confirmModal.classList.remove('is-open');
+                confirmModal.setAttribute('aria-hidden', 'true');
+                if (cancelled && pendingUpload) {
+                    // Clear the selection so picking the same file again still triggers "change".
+                    pendingUpload.input.value = '';
+                }
+                pendingUpload = null;
+            };
+
+            const openConfirm = (upload) => {
+                pendingUpload = upload;
+                const files = Array.from(upload.input.files);
+
+                if (confirmTitle) {
+                    confirmTitle.textContent = upload.name;
+                }
+                if (confirmList) {
+                    confirmList.replaceChildren(...files.map((file) => {
+                        const item = document.createElement('li');
+                        const name = document.createElement('span');
+                        const size = document.createElement('span');
+                        name.className = 'upload-confirm-file-name';
+                        size.className = 'upload-confirm-file-size';
+                        name.textContent = file.name;
+                        size.textContent = formatSize(file.size);
+                        item.append(name, size);
+                        return item;
+                    }));
+                }
+                if (confirmOk) {
+                    confirmOk.textContent = 'បញ្ជាក់ បញ្ចូល ' + files.length + ' ឯកសារ';
+                }
+
+                confirmModal.classList.add('is-open');
+                confirmModal.setAttribute('aria-hidden', 'false');
+                confirmOk?.focus();
+            };
+
+            document.querySelectorAll('[data-upload-confirm-cancel]').forEach((el) => {
+                el.addEventListener('click', () => closeConfirm(true));
+            });
+
+            confirmOk?.addEventListener('click', () => {
+                if (!pendingUpload) {
+                    return;
+                }
+                const { form, input, label, text } = pendingUpload;
+                const count = input.files.length;
+                closeConfirm(false);
+
+                if (label) {
+                    label.dataset.busy = 'true';
+                }
+                if (text) {
+                    text.textContent = 'កំពុងបញ្ចូល ' + count + ' ឯកសារ...';
+                }
+                form.submit();
+            });
+
+            document.addEventListener('keydown', (event) => {
+                if (event.key === 'Escape' && confirmModal?.classList.contains('is-open')) {
+                    closeConfirm(true);
+                }
+            });
+
+            document.querySelectorAll('[data-doc-upload-form]').forEach((form) => {
+                const input = form.querySelector('[data-doc-upload-input]');
+                const label = form.querySelector('[data-doc-upload-label]');
+                const text = form.querySelector('[data-doc-upload-text]');
+                const defaultText = text ? text.textContent : '';
+
+                input?.addEventListener('change', () => {
+                    if (!input.files || input.files.length === 0) {
+                        return;
+                    }
+
+                    const tooLarge = Array.from(input.files).find((file) => file.size > 15 * 1024 * 1024);
+                    if (tooLarge) {
+                        input.value = '';
+                        if (text) {
+                            text.textContent = 'ឯកសារ "' + tooLarge.name + '" ធំជាង 15 MB';
+                        }
+                        return;
+                    }
+
+                    if (text) {
+                        text.textContent = defaultText;
+                    }
+
+                    if (!confirmModal) {
+                        form.submit();
+                        return;
+                    }
+
+                    openConfirm({ form, input, label, text, name: form.dataset.docUploadName || 'ឯកសារ' });
                 });
             });
 
