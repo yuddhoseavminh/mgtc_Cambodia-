@@ -12,7 +12,9 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\StreamedResponse;
+use ZipArchive;
 
 class AdminDocumentController extends Controller
 {
@@ -123,6 +125,107 @@ class AdminDocumentController extends Controller
 
         return UploadStorage::readDisk($applicationDocument->file_path)
             ->download($applicationDocument->file_path, $applicationDocument->original_name);
+    }
+
+    /**
+     * Download every uploaded file of an application as one ZIP,
+     * with one folder per document type (e.g. "រូបថតយោធា/photo.jpg").
+     */
+    public function downloadAll(Application $application): BinaryFileResponse|RedirectResponse
+    {
+        $application->load('applicationDocuments.documentRequirement');
+
+        $documents = collect($application->documents())
+            ->filter(fn (array $document) => filled($document['path'] ?? null) && UploadStorage::exists($document['path']))
+            ->values();
+
+        if ($documents->isEmpty()) {
+            return back()->with('error', 'មិនមានឯកសារសម្រាប់ទាញយកទេ។');
+        }
+
+        $zipPath = tempnam(sys_get_temp_dir(), 'app-docs-');
+        $zip = new ZipArchive();
+
+        if ($zipPath === false || $zip->open($zipPath, ZipArchive::CREATE | ZipArchive::OVERWRITE) !== true) {
+            return back()->with('error', 'មិនអាចបង្កើតឯកសារ ZIP បានទេ។');
+        }
+
+        $usedEntries = [];
+
+        foreach ($documents as $document) {
+            $folder = $this->zipSafeName((string) ($document['label'] ?? ''), 'ឯកសារ');
+            $fileName = $this->zipSafeName(
+                (string) ($document['name'] ?: basename((string) $document['path'])),
+                basename((string) $document['path']),
+            );
+            $entry = $this->uniqueZipEntry($folder.'/'.$fileName, $usedEntries);
+
+            $disk = UploadStorage::readDisk($document['path']);
+            $localPath = null;
+
+            try {
+                $localPath = $disk->path($document['path']);
+            } catch (\Throwable) {
+                $localPath = null;
+            }
+
+            if ($localPath !== null && is_file($localPath)) {
+                $zip->addFile($localPath, $entry, 0, 0, ZipArchive::FL_ENC_UTF_8);
+            } else {
+                $contents = $disk->get($document['path']);
+
+                if ($contents === null) {
+                    continue;
+                }
+
+                $zip->addFromString($entry, $contents, ZipArchive::FL_ENC_UTF_8);
+            }
+        }
+
+        $zip->close();
+
+        $downloadName = $this->zipSafeName(
+            trim(implode('-', array_filter([
+                $application->id_number,
+                $application->latin_name ?: $application->khmer_name,
+            ]))),
+            'application-'.$application->id,
+        ).'.zip';
+
+        return response()
+            ->download($zipPath, $downloadName, ['Content-Type' => 'application/zip'])
+            ->deleteFileAfterSend(true);
+    }
+
+    /**
+     * Strip characters that are invalid in file/folder names on Windows, macOS and Linux.
+     */
+    private function zipSafeName(string $name, string $fallback): string
+    {
+        $clean = preg_replace('/[\\\\\/:*?"<>|\x00-\x1F]+/u', '_', $name) ?? '';
+        $clean = trim($clean, " .\t\n\r");
+
+        return $clean !== '' ? $clean : $fallback;
+    }
+
+    /**
+     * @param  array<string, true>  $usedEntries
+     */
+    private function uniqueZipEntry(string $entry, array &$usedEntries): string
+    {
+        $candidate = $entry;
+        $counter = 2;
+        $extension = pathinfo($entry, PATHINFO_EXTENSION);
+        $base = $extension !== '' ? substr($entry, 0, -(strlen($extension) + 1)) : $entry;
+
+        while (isset($usedEntries[mb_strtolower($candidate)])) {
+            $candidate = $base.' ('.$counter.')'.($extension !== '' ? '.'.$extension : '');
+            $counter++;
+        }
+
+        $usedEntries[mb_strtolower($candidate)] = true;
+
+        return $candidate;
     }
 
     private function missingDocumentView(

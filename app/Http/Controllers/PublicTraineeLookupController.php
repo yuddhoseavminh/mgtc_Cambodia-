@@ -265,9 +265,14 @@ class PublicTraineeLookupController extends Controller
             return null;
         }
 
-        $allowedIds = $this->applicationsForTrainee($sessionApplication)->pluck('id')->all();
+        // Compare as integers: some MySQL drivers return foreign keys as strings,
+        // which made the strict check fail in production.
+        $allowedIds = $this->applicationsForTrainee($sessionApplication)
+            ->pluck('id')
+            ->map(fn ($id) => (int) $id)
+            ->all();
 
-        abort_unless(in_array($applicationDocument->application_id, $allowedIds, true), 403);
+        abort_unless(in_array((int) $applicationDocument->application_id, $allowedIds, true), 403);
 
         return $sessionApplication;
     }

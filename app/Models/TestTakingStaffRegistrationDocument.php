@@ -17,6 +17,14 @@ class TestTakingStaffRegistrationDocument extends Model
         'original_name',
     ];
 
+    protected function casts(): array
+    {
+        return [
+            'test_taking_staff_registration_id' => 'integer',
+            'test_taking_staff_document_requirement_id' => 'integer',
+        ];
+    }
+
     public function registration(): BelongsTo
     {
         return $this->belongsTo(TestTakingStaffRegistration::class, 'test_taking_staff_registration_id');

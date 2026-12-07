@@ -22,6 +22,14 @@ class ApplicationDocument extends Model
         'original_name',
     ];
 
+    protected function casts(): array
+    {
+        return [
+            'application_id' => 'integer',
+            'document_requirement_id' => 'integer',
+        ];
+    }
+
     public function application(): BelongsTo
     {
         return $this->belongsTo(Application::class);

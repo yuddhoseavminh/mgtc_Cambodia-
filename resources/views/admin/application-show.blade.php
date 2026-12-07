@@ -101,7 +101,26 @@
                                 </div>
 
                                 <div class="dashboard-surface p-6">
-                                    <h3 class="text-2xl font-semibold tracking-tight text-slate-950">មើលឯកសារ</h3>
+                                    <div class="flex flex-wrap items-center justify-between gap-3">
+                                        <h3 class="text-2xl font-semibold tracking-tight text-slate-950">មើលឯកសារ</h3>
+                                        @if ($documentGroups->isNotEmpty())
+                                            <a
+                                                href="{{ route('admin.documents.download-all', $application) }}"
+                                                class="inline-flex items-center gap-2 rounded-xl bg-[#356AE6] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#204ec7]"
+                                                title="ទាញយកឯកសារទាំងអស់ជា ZIP (មួយថតសម្រាប់ប្រភេទឯកសារនីមួយៗ)"
+                                            >
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                                    <polyline points="7 10 12 15 17 10"></polyline>
+                                                    <line x1="12" y1="15" x2="12" y2="3"></line>
+                                                </svg>
+                                                ទាញយកទាំងអស់ (ZIP)
+                                            </a>
+                                        @endif
+                                    </div>
+                                    @if (session('error'))
+                                        <p class="mt-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-2 text-sm font-semibold text-rose-700">{{ session('error') }}</p>
+                                    @endif
                                     <div class="mt-6 grid gap-4">
                                         @forelse ($documentGroups as $documentGroup)
                                             <div class="dashboard-soft-surface px-4 py-4">

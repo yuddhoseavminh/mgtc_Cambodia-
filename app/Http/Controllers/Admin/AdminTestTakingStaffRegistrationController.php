@@ -77,7 +77,7 @@ class AdminTestTakingStaffRegistrationController extends Controller
         TestTakingStaffRegistrationDocument $document
     ): JsonResponse|RedirectResponse {
         abort_unless(
-            $document->test_taking_staff_registration_id === $testTakingStaffRegistration->id,
+            (int) $document->test_taking_staff_registration_id === (int) $testTakingStaffRegistration->id,
             404
         );
 
@@ -114,7 +114,7 @@ class AdminTestTakingStaffRegistrationController extends Controller
         TestTakingStaffRegistrationDocument $document
     ): JsonResponse|RedirectResponse {
         abort_unless(
-            $document->test_taking_staff_registration_id === $testTakingStaffRegistration->id,
+            (int) $document->test_taking_staff_registration_id === (int) $testTakingStaffRegistration->id,
             404
         );
 

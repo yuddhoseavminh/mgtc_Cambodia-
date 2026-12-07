@@ -11,6 +11,7 @@ use App\Models\Rank;
 use App\Support\UploadStorage;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -226,6 +227,52 @@ class PublicTraineeLookupTest extends TestCase
         ])->assertSessionHasErrors('document_files.0');
 
         $this->assertSame(2, ApplicationDocument::query()->where('application_id', $application->id)->count());
+    }
+
+    public function test_document_preview_works_when_database_returns_ids_as_strings(): void
+    {
+        Storage::fake(UploadStorage::diskName());
+
+        $application = Application::query()->create([
+            'khmer_name' => 'សុខ តារា',
+            'latin_name' => 'Sok Dara',
+            'id_number' => '058999',
+            'rank_id' => Rank::query()->value('id'),
+            'gender' => 'Male',
+            'date_of_birth' => '1995-04-12',
+            'date_of_enlistment' => '2015-06-01',
+            'position' => 'Officer',
+            'unit' => 'Unit 3',
+            'course_id' => Course::query()->value('id'),
+            'cultural_level_id' => CulturalLevel::query()->value('id'),
+            'place_of_birth' => 'Phnom Penh',
+            'current_address' => 'Phnom Penh',
+            'family_situation' => 'Single',
+            'phone_number' => '012999888',
+            'status' => 'Pending',
+            'submitted_at' => now(),
+        ]);
+
+        Storage::disk(UploadStorage::diskName())->put('applications/t/IMG_1756.jpeg', 'jpeg-bytes');
+
+        $document = $application->applicationDocuments()->create([
+            'document_requirement_id' => DocumentRequirement::query()->value('id'),
+            'status' => ApplicationDocument::STATUS_HAVE,
+            'file_path' => 'applications/t/IMG_1756.jpeg',
+            'original_name' => 'IMG_1756.jpeg',
+        ]);
+
+        // Mimic production MySQL drivers that return integer columns as strings.
+        DB::connection()->getPdo()->setAttribute(\PDO::ATTR_STRINGIFY_FETCHES, true);
+
+        try {
+            $this->post('/trainee-check', ['id_number' => '058999']);
+
+            $this->get(route('trainee.profile.documents.show', $document))->assertOk();
+            $this->get(route('trainee.profile.documents.download', $document))->assertOk();
+        } finally {
+            DB::connection()->getPdo()->setAttribute(\PDO::ATTR_STRINGIFY_FETCHES, false);
+        }
     }
 
     public function test_avatar_follows_latest_uploaded_military_photo(): void

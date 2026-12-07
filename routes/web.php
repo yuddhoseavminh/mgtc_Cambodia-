@@ -113,6 +113,8 @@ Route::prefix('admin')->group(function () {
             ->name('admin.documents.update');
         Route::delete('/applications/{application}/documents/{applicationDocument}', [AdminDocumentController::class, 'destroy'])
             ->name('admin.documents.destroy');
+        Route::get('/applications/{application}/documents/download-all', [AdminDocumentController::class, 'downloadAll'])
+            ->name('admin.documents.download-all');
         Route::get('/applications/{application}/documents/{applicationDocument}', [AdminDocumentController::class, 'show'])
             ->name('admin.documents.show');
         Route::get('/applications/{application}/documents/{applicationDocument}/download', [AdminDocumentController::class, 'download'])
